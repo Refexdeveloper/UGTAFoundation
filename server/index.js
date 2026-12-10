@@ -53,8 +53,13 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api', require('./routes/users'));
 app.use('/api', require('./routes/cms'));
+app.use('/api', require('./routes/home'));
+app.use('/api', require('./routes/header'));
+app.use('/api', require('./routes/gallery'));
+app.use('/api', require('./routes/uploads'));
 app.use('/api', require('./routes/contact'));
 
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use(history());
 app.use(express.static(path.join(__dirname, '../client/out')));
 app.use((req, res, next) => {
@@ -71,6 +76,23 @@ async function start() {
     await sequelize.authenticate();
     console.log('Database connection established (ugta_foundation).');
     await sequelize.sync();
+    const query = sequelize.getQueryInterface();
+    const { DataTypes } = require('sequelize');
+    for (const table of [
+      'home_hero_images',
+      'home_programme_cards',
+      'home_support_cards',
+      'home_ctas',
+    ]) {
+      const columns = await query.describeTable(table);
+      if (!columns.object_position) {
+        await query.addColumn(table, 'object_position', {
+          type: DataTypes.STRING(20),
+          allowNull: false,
+          defaultValue: 'center',
+        });
+      }
+    }
     console.log('Database models synced.');
 
     app.listen(PORT, () => {

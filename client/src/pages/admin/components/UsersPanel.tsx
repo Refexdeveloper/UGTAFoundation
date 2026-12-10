@@ -101,24 +101,20 @@ export default function UsersPanel({ notify }: Props) {
   };
 
   return (
-    <div>
+    <section className="rounded-xl bg-white px-8 py-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-semibold text-ink">
-            User management
-          </h2>
-          <p className="text-sm text-ink-muted">
-            Create and manage CMS admin accounts
-          </p>
+          <h2 className="text-[22px] font-bold tracking-tight text-[#1c1f26]">Users</h2>
+          <p className="mt-1 text-sm text-[#8b919a]">Create and manage CMS admin accounts</p>
         </div>
         <button type="button" onClick={openCreate} className="btn-primary">
           Add user
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-brand/10 bg-white">
+      <div className="overflow-x-auto">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-brand-soft text-ink">
+          <thead className="border-b border-[#eceff3] text-[#667085]">
             <tr>
               <th className="px-4 py-3 font-semibold">Name</th>
               <th className="px-4 py-3 font-semibold">Email</th>
@@ -163,7 +159,7 @@ export default function UsersPanel({ notify }: Props) {
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        className="text-brand hover:underline"
+                        className="text-brand-dark hover:underline"
                         onClick={() => openEdit(user)}
                       >
                         Edit
@@ -278,6 +274,6 @@ export default function UsersPanel({ notify }: Props) {
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

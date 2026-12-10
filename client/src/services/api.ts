@@ -103,6 +103,95 @@ export const usersApi = {
   },
 };
 
+export async function uploadImage(file: File) {
+  const token = localStorage.getItem('auth_token');
+  const form = new FormData();
+  form.append('image', file);
+  const res = await fetch(`${API_BASE}/api/cms/uploads/image`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+  const body = await parseJson(res);
+  if (!res.ok) throw new Error(body.message || 'Upload failed');
+  return body.url as string;
+}
+
+export const homeApi = {
+  async getPublic() {
+    const res = await fetch(`${API_BASE}/api/home`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load home page');
+    return body.data as import('../data/homeContent').HomeContent;
+  },
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/home`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load home page');
+    return body.data as import('../data/homeContent').HomeContent;
+  },
+  async save(section: string, payload: unknown) {
+    const res = await fetch(`${API_BASE}/api/cms/home/${section}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save');
+    return body.data as import('../data/homeContent').HomeContent;
+  },
+};
+
+export const headerApi = {
+  async getPublic() {
+    const res = await fetch(`${API_BASE}/api/header`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load header');
+    return body.data as { logoUrl: string };
+  },
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/header`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load header');
+    return body.data as { logoUrl: string };
+  },
+  async save(logoUrl: string) {
+    const res = await fetch(`${API_BASE}/api/cms/header`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify({ logoUrl }),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save header');
+    return body.data as { logoUrl: string };
+  },
+};
+
+export const galleryApi = {
+  async getPublic() {
+    const res = await fetch(`${API_BASE}/api/gallery`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load gallery');
+    return body.data as import('../data/gallery').GalleryContent;
+  },
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/gallery`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load gallery');
+    return body.data as import('../data/gallery').GalleryContent;
+  },
+  async save(cards: import('../data/gallery').GalleryCard[]) {
+    const res = await fetch(`${API_BASE}/api/cms/gallery`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify({ cards }),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save gallery');
+    return body.data as import('../data/gallery').GalleryContent;
+  },
+};
+
 export const cmsApi = {
   async getPublicContent() {
     const res = await fetch(`${API_BASE}/api/content`);

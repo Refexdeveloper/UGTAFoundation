@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom';
 import Layout from '../../components/layout/Layout';
 import PageHero from '../../components/common/PageHero';
 import { useSiteContent } from '../../contexts/ContentContext';
+import { areas } from '../../data/work';
 
 export default function DonatePage() {
   const { foundation } = useSiteContent();
   return (
     <Layout>
       <PageHero
-        eyebrow="Donate"
         title="Your contribution can make a difference"
         subtitle="Help expand access to education, strengthen healthcare and protect our environment."
         image="https://images.unsplash.com/photo-1532629347102-77d3ff5c0c4d?auto=format&fit=crop&w=2000&q=80"
@@ -18,12 +18,13 @@ export default function DonatePage() {
         <div className="container-ugta grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="eyebrow mb-3">Be a part of the change</p>
-            <h2 className="heading-display text-3xl md:text-4xl">
+            <h2 className="heading-display text-[1.125rem] md:text-[1.35rem]">
               Join us in building a more sustainable future
             </h2>
             <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
-              Every contribution helps expand opportunities for underserved
-              communities across education, sustainability and healthcare.
+              UGTA, the philanthropic initiative of Refex Group, works across sustainability and
+              climate resilience, education, and healthcare. A contribution supports that work in
+              communities that need it most.
             </p>
 
             <ul className="mt-8 space-y-4">
@@ -33,7 +34,7 @@ export default function DonatePage() {
                 'Applicable tax-benefit information under 80G, subject to statutory eligibility',
               ].map((item) => (
                 <li key={item} className="flex gap-3 text-ink-muted">
-                  <i className="ri-checkbox-circle-fill mt-0.5 text-brand" />
+                  <i className="ri-checkbox-circle-fill mt-0.5 text-brand-dark" />
                   {item}
                 </li>
               ))}
@@ -47,7 +48,7 @@ export default function DonatePage() {
                 Write to us at{' '}
                 <a
                   href={`mailto:${foundation.email}`}
-                  className="font-semibold text-brand underline"
+                  className="font-semibold text-brand-dark underline"
                 >
                   {foundation.email}
                 </a>{' '}
@@ -60,27 +61,24 @@ export default function DonatePage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="bg-brand px-6 py-8 text-white md:px-8">
+            <div className="bg-brand px-6 py-8 text-ink md:px-8">
               <h3 className="font-display text-2xl font-semibold">
                 Where your support goes
               </h3>
-              <ul className="mt-6 space-y-4 text-sm text-white/85">
-                <li className="flex gap-3">
-                  <i className="ri-book-open-line text-accent text-xl" />
-                  Education access, scholarships and digital inclusion
-                </li>
-                <li className="flex gap-3">
-                  <i className="ri-leaf-line text-accent text-xl" />
-                  Water restoration, mangroves and clean energy
-                </li>
-                <li className="flex gap-3">
-                  <i className="ri-heart-pulse-line text-accent text-xl" />
-                  School healthcare and preventive wellness
-                </li>
+              <ul className="mt-6 space-y-4 text-sm text-ink/80">
+                {areas.map((area) => (
+                  <li key={area.id} className="flex gap-3">
+                    <i className={`${area.icon} text-xl text-brand-dark`} />
+                    <span>
+                      <span className="font-semibold text-ink">{area.title}. </span>
+                      {area.lead}
+                    </span>
+                  </li>
+                ))}
               </ul>
               <button
                 type="button"
-                className="btn-primary mt-8 w-full"
+                className="btn-primary mt-8 w-full !bg-ink !text-white hover:!bg-brand-blue"
                 disabled
                 title="Payment gateway integration pending"
               >

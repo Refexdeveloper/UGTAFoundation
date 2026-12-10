@@ -1,89 +1,101 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import Layout from '../../components/layout/Layout';
 import PageHero from '../../components/common/PageHero';
-import { useSiteContent } from '../../contexts/ContentContext';
+import MetricValue from '../../components/common/MetricValue';
+import { areas, sdgs } from '../../data/work';
+
+function SdgMark({ id }: { id: number }) {
+  const goal = sdgs.find((item) => item.id === id);
+  if (!goal) return null;
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold text-white"
+      style={{ backgroundColor: goal.color }}
+      title={goal.title}
+    >
+      <i className={goal.icon} />
+      {goal.id}
+    </span>
+  );
+}
 
 export default function ProgrammesPage() {
-  const { hash } = useLocation();
-  const { programmes } = useSiteContent();
+  const { areaId } = useParams();
+  const area = areas.find((item) => item.id === areaId);
 
-  useEffect(() => {
-    if (!hash) return;
-    const el = document.querySelector(hash);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [hash]);
+  if (!area) return <Navigate to="/programmes/sustainability" replace />;
 
   return (
     <Layout>
-      <PageHero
-        eyebrow="Our Programmes"
-        title="Education. Sustainability. Healthcare."
-        subtitle="Targeted interventions that improve quality of life and strengthen communities."
-        image="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=2000&q=80"
-      />
+      <PageHero title={area.title} subtitle={area.lead} image={area.image} />
 
-      {programmes.map((programme, index) => (
-        <section
-          key={programme.id}
-          id={programme.id}
-          className={`section-pad scroll-mt-24 ${
-            index % 2 === 0 ? 'bg-white' : 'bg-surface'
-          }`}
-        >
-          <div className="container-ugta grid items-start gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="overflow-hidden">
-                <img
-                  src={programme.image}
-                  alt=""
-                  className="aspect-[4/3] w-full object-cover"
-                />
+      <section className="section-pad bg-white">
+        <div className="container-ugta">
+          <p className="max-w-3xl text-base leading-relaxed text-ink-muted md:text-lg">{area.summary}</p>
+          {area.banner && (
+            <div className="mt-8 flex gap-4 rounded-2xl bg-brand-soft px-5 py-5 md:px-6">
+              <i className="ri-drop-line mt-1 text-2xl text-brand-blue" />
+              <div>
+                <h2 className="font-display text-xl font-semibold text-ink">{area.banner.title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted md:text-base">{area.banner.body}</p>
               </div>
             </div>
-            <div className="lg:col-span-7">
-              <p className="eyebrow mb-3">{programme.title}</p>
-              <h2 className="font-display text-3xl font-semibold text-ink md:text-4xl">
-                {programme.subtitle}
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
-                {programme.summary}
-              </p>
+          )}
+        </div>
 
-              <h3 className="mt-8 text-sm font-bold uppercase tracking-wider text-brand">
-                Key focus areas
-              </h3>
-              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                {programme.focus.map((item) => (
-                  <li key={item} className="flex gap-2 text-sm text-ink-muted">
-                    <i className="ri-arrow-right-s-line mt-0.5 text-accent" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="container-ugta mt-12">
-            <h3 className="mb-6 font-display text-2xl font-semibold text-ink">
-              Key Initiatives
-            </h3>
-            <div className="grid gap-5 md:grid-cols-2">
-              {programme.initiatives.map((item) => (
-                <article
-                  key={item.title}
-                  className="border-l-4 border-accent bg-white px-5 py-5 shadow-sm"
+        <div className="mt-12">
+          {area.projects.map((project, projectIndex) => {
+            const imageLeft = projectIndex % 2 === 0;
+            return (
+              <article key={project.title} className="grid lg:grid-cols-2">
+                <div
+                  className={`relative min-h-[280px] sm:min-h-[380px] lg:min-h-[520px] ${
+                    imageLeft ? 'lg:order-1' : 'lg:order-2'
+                  }`}
                 >
-                  <h4 className="font-semibold text-ink">{item.title}</h4>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                    {item.detail}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      ))}
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                </div>
+                <div
+                  className={`flex flex-col justify-center px-6 py-10 sm:px-10 lg:px-14 xl:px-20 ${
+                    imageLeft ? 'lg:order-2' : 'lg:order-1'
+                  }`}
+                >
+                  <div className="flex items-start gap-4">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-soft text-xl text-brand-dark">
+                      <i className={project.icon} />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-brand-dark">{project.place}</p>
+                      <h2 className="mt-1 font-display text-2xl font-semibold text-ink">{project.title}</h2>
+                      <p className="mt-1 text-sm font-semibold text-ink">{project.tagline}</p>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-ink-muted md:text-base">{project.body}</p>
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    {project.metrics.map((metric) => (
+                      <div key={metric.label} className="rounded-xl bg-surface px-3 py-3">
+                        <div className="font-display text-2xl font-semibold text-brand-dark">
+                          <MetricValue metric={metric} />
+                        </div>
+                        <p className="mt-1 text-xs leading-snug text-ink-muted">{metric.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {project.sdgs.map((id) => (
+                      <SdgMark key={id} id={id} />
+                    ))}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
     </Layout>
   );
 }

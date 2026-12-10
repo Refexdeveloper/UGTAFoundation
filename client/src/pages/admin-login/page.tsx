@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-soft via-surface to-accent-soft px-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-brand font-extrabold text-white">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-brand font-extrabold text-ink">
             UGTA
           </div>
           <h1 className="font-display text-3xl font-semibold text-ink">
@@ -61,7 +61,7 @@ export default function AdminLoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="off"
                 required
-                className="w-full rounded-lg border border-brand/15 px-4 py-3 text-sm outline-none focus:border-brand"
+                className="w-full rounded-lg border border-brand/15 px-4 py-3 text-sm outline-none focus:border-brand-dark"
                 placeholder="admin@ugtafoundation.org"
               />
             </div>
@@ -79,7 +79,7 @@ export default function AdminLoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
                 required
-                className="w-full rounded-lg border border-brand/15 px-4 py-3 text-sm outline-none focus:border-brand"
+                className="w-full rounded-lg border border-brand/15 px-4 py-3 text-sm outline-none focus:border-brand-dark"
                 placeholder="Enter your password"
               />
             </div>
@@ -101,7 +101,7 @@ export default function AdminLoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-ink-muted">
-          <Link to="/" className="text-brand hover:underline">
+          <Link to="/" className="text-brand-dark hover:underline">
             ← Back to website
           </Link>
         </p>

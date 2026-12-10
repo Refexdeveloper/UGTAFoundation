@@ -8,7 +8,8 @@
     "dev": "nodemon index.js",
     "seed:admin": "node scripts/seed_admin.js",
     "seed:content": "node scripts/seed_content.js",
-    "seed:all": "npm run seed:admin && npm run seed:content"
+    "seed:home": "node scripts/seed_home.js",
+    "seed:all": "npm run seed:admin && npm run seed:content && npm run seed:home"
   },
   "license": "ISC",
   "dependencies": {
@@ -21,6 +22,7 @@
     "express-validator": "^7.3.2",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.12.1",
+    "multer": "^2.5.0",
     "mysql2": "^3.24.6",
     "nodemailer": "^10.6.0",
     "sequelize": "^6.37.8",

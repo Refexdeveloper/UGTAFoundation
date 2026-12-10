@@ -65,9 +65,8 @@ export default function ContactPage() {
   return (
     <Layout>
       <PageHero
-        eyebrow="Contact Us"
         title="Let's work together to create meaningful change"
-        subtitle="We welcome collaborations with organisations, partners, donors and individuals."
+        subtitle="Partnerships with organisations, institutions, donors and individuals who share UGTA’s commitment to inclusive development."
         image="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=80"
       />
 
@@ -75,36 +74,36 @@ export default function ContactPage() {
         <div className="container-ugta grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="eyebrow mb-3">Get in touch</p>
-            <h2 className="heading-display text-3xl md:text-4xl">
+            <h2 className="heading-display text-[1.125rem] md:text-[1.35rem]">
               {foundation.legalName}
             </h2>
             <div className="mt-8 space-y-5 text-ink-muted">
               <div className="flex gap-3">
-                <i className="ri-map-pin-line text-xl text-brand" />
+                <i className="ri-map-pin-line text-xl text-brand-dark" />
                 <div>
                   <div className="font-semibold text-ink">Registered office</div>
                   <p>{foundation.location}</p>
                 </div>
               </div>
               <div className="flex gap-3">
-                <i className="ri-mail-line text-xl text-brand" />
+                <i className="ri-mail-line text-xl text-brand-dark" />
                 <div>
                   <div className="font-semibold text-ink">Email</div>
                   <a
                     href={`mailto:${foundation.email}`}
-                    className="hover:text-brand"
+                    className="hover:text-brand-dark"
                   >
                     {foundation.email}
                   </a>
                 </div>
               </div>
               <div className="flex gap-3">
-                <i className="ri-phone-line text-xl text-brand" />
+                <i className="ri-phone-line text-xl text-brand-dark" />
                 <div>
                   <div className="font-semibold text-ink">Phone</div>
                   <a
                     href={`tel:${foundation.phone.replace(/\s/g, '')}`}
-                    className="hover:text-brand"
+                    className="hover:text-brand-dark"
                   >
                     {foundation.phone}
                   </a>
@@ -121,7 +120,7 @@ export default function ContactPage() {
               <div className="grid gap-5 md:grid-cols-2">
                 <div>
                   <label htmlFor="name" className="mb-2 block text-sm font-semibold">
-                    Full name *
+                    Full name <span className="text-red-600">*</span>
                   </label>
                   <input
                     id="name"
@@ -129,12 +128,12 @@ export default function ContactPage() {
                     required
                     value={form.name}
                     onChange={onChange}
-                    className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand-dark"
                   />
                 </div>
                 <div>
                   <label htmlFor="email" className="mb-2 block text-sm font-semibold">
-                    Email *
+                    Email <span className="text-red-600">*</span>
                   </label>
                   <input
                     id="email"
@@ -143,7 +142,7 @@ export default function ContactPage() {
                     required
                     value={form.email}
                     onChange={onChange}
-                    className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand-dark"
                   />
                 </div>
                 <div>
@@ -155,7 +154,7 @@ export default function ContactPage() {
                     name="phone"
                     value={form.phone}
                     onChange={onChange}
-                    className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand-dark"
                   />
                 </div>
                 <div>
@@ -170,14 +169,14 @@ export default function ContactPage() {
                     name="organisation"
                     value={form.organisation}
                     onChange={onChange}
-                    className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand-dark"
                   />
                 </div>
               </div>
 
               <div className="mt-5">
                 <label htmlFor="message" className="mb-2 block text-sm font-semibold">
-                  Message *
+                  Message <span className="text-red-600">*</span>
                 </label>
                 <textarea
                   id="message"
@@ -187,12 +186,12 @@ export default function ContactPage() {
                   maxLength={1000}
                   value={form.message}
                   onChange={onChange}
-                  className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand"
+                  className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand-dark"
                 />
               </div>
 
               {status === 'success' && (
-                <p className="mt-4 text-sm font-medium text-brand">
+                <p className="mt-4 text-sm font-medium text-brand-dark">
                   Thank you. Your message has been sent successfully.
                 </p>
               )}

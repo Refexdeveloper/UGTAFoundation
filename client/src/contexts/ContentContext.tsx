@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { cmsApi } from '../services/api';
+import { cmsApi, headerApi, homeApi } from '../services/api';
 import {
   foundation as defaultFoundation,
   mission as defaultMission,
@@ -16,10 +16,26 @@ import {
   galleryStories as defaultGallery,
   reportTypes as defaultReports,
 } from '../data/content';
+import { defaultHome, type HomeContent } from '../data/homeContent';
+
+export type HomeHero = {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  image: string;
+  images: string[];
+  primaryCtaLabel: string;
+  primaryCtaLink: string;
+  secondaryCtaLabel: string;
+  secondaryCtaLink: string;
+};
 
 type SiteData = {
   foundation: typeof defaultFoundation;
-  home_hero: Record<string, string>;
+  header: { logoUrl: string };
+  home: HomeContent;
+  home_hero: HomeHero;
   mission: string[];
   values: string[];
   impact: typeof defaultImpact;
@@ -28,21 +44,27 @@ type SiteData = {
   reports: string[];
 };
 
+function heroFromHome(home: HomeContent): HomeHero {
+  const images = home.hero.images.map((image) => image.imageUrl).filter(Boolean);
+  return {
+    eyebrow: home.hero.eyebrow,
+    title: home.hero.title,
+    subtitle: home.hero.subtitle,
+    description: home.hero.description,
+    image: images[0] || '',
+    images,
+    primaryCtaLabel: home.hero.primaryCtaLabel,
+    primaryCtaLink: home.hero.primaryCtaLink,
+    secondaryCtaLabel: home.hero.secondaryCtaLabel,
+    secondaryCtaLink: home.hero.secondaryCtaLink,
+  };
+}
+
 const defaults: SiteData = {
   foundation: defaultFoundation,
-  home_hero: {
-    eyebrow: defaultFoundation.legalName,
-    title: defaultFoundation.shortName,
-    subtitle: defaultFoundation.tagline,
-    description:
-      'Working towards a more equitable, educated, healthier and environmentally sustainable society.',
-    image:
-      'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=2000&q=80',
-    primaryCtaLabel: 'Our Programmes',
-    primaryCtaLink: '/programmes',
-    secondaryCtaLabel: 'Donate Now',
-    secondaryCtaLink: '/donate',
-  },
+  header: { logoUrl: '' },
+  home: defaultHome,
+  home_hero: heroFromHome(defaultHome),
   mission: defaultMission,
   values: defaultValues,
   impact: defaultImpact,
@@ -51,36 +73,85 @@ const defaults: SiteData = {
   reports: defaultReports,
 };
 
-const ContentContext = createContext<SiteData>(defaults);
+const LOGO_CACHE_KEY = 'ugta_header_logo';
+
+function cachedLogo() {
+  try {
+    return localStorage.getItem(LOGO_CACHE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function rememberLogo(logoUrl: string) {
+  try {
+    if (logoUrl) localStorage.setItem(LOGO_CACHE_KEY, logoUrl);
+    else localStorage.removeItem(LOGO_CACHE_KEY);
+  } catch {
+    // Storage can be unavailable in private browsing.
+  }
+}
+
+function preloadImage(url: string) {
+  return new Promise<void>((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve();
+    image.onerror = () => resolve();
+    image.src = url;
+  });
+}
+
+type SiteContext = SiteData & { ready: boolean };
+
+const ContentContext = createContext<SiteContext>({ ...defaults, ready: false });
 
 export function ContentProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<SiteData>(defaults);
+  const [data, setData] = useState<SiteData>(() => ({
+    ...defaults,
+    header: { logoUrl: cachedLogo() },
+  }));
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    cmsApi
-      .getPublicContent()
-      .then((payload) => {
+    let cancelled = false;
+    Promise.all([
+      cmsApi.getPublicContent().catch(() => null),
+      homeApi.getPublic().catch(() => null),
+      headerApi.getPublic().catch(() => null),
+    ])
+      .then(async ([payload, home, header]) => {
+        const page = home || defaults.home;
+        const logoUrl = header?.logoUrl || '';
+        if (!cancelled && logoUrl) setData((current) => ({ ...current, header: { logoUrl } }));
+        if (logoUrl) await preloadImage(logoUrl);
+        rememberLogo(logoUrl);
+        if (cancelled) return;
         setData({
-          foundation: (payload.foundation as SiteData['foundation']) || defaults.foundation,
-          home_hero: (payload.home_hero as SiteData['home_hero']) || defaults.home_hero,
-          mission: (payload.mission as string[]) || defaults.mission,
-          values: (payload.values as string[]) || defaults.values,
-          impact: (payload.impact as SiteData['impact']) || defaults.impact,
+          foundation:
+            (payload?.foundation as SiteData['foundation']) || defaults.foundation,
+          header: { logoUrl },
+          home: page,
+          home_hero: heroFromHome(page),
+          mission: (payload?.mission as string[]) || defaults.mission,
+          values: (payload?.values as string[]) || defaults.values,
+          impact: (payload?.impact as SiteData['impact']) || defaults.impact,
           programmes:
-            (payload.programmes as SiteData['programmes']) || defaults.programmes,
-          gallery: (payload.gallery as SiteData['gallery']) || defaults.gallery,
-          reports: (payload.reports as string[]) || defaults.reports,
+            (payload?.programmes as SiteData['programmes']) || defaults.programmes,
+          gallery: (payload?.gallery as SiteData['gallery']) || defaults.gallery,
+          reports: (payload?.reports as string[]) || defaults.reports,
         });
+        setReady(true);
       })
       .catch(() => {
-        // Keep static defaults if API is offline
+        if (!cancelled) setReady(true);
       });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const value = useMemo(() => data, [data]);
-  return (
-    <ContentContext.Provider value={value}>{children}</ContentContext.Provider>
-  );
+  const value = useMemo(() => ({ ...data, ready }), [data, ready]);
+  return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
 }
 
 export function useSiteContent() {

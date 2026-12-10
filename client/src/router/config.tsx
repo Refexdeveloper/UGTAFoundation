@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import type { RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 
 const HomePage = lazy(() => import('../pages/home/page'));
@@ -19,7 +19,8 @@ const NotFound = lazy(() => import('../pages/NotFound'));
 const routes: RouteObject[] = [
   { path: '/', element: <HomePage /> },
   { path: '/about', element: <AboutPage /> },
-  { path: '/programmes', element: <ProgrammesPage /> },
+  { path: '/programmes', element: <Navigate to="/programmes/sustainability" replace /> },
+  { path: '/programmes/:areaId', element: <ProgrammesPage /> },
   { path: '/impact', element: <ImpactPage /> },
   { path: '/reports', element: <ReportsPage /> },
   { path: '/gallery', element: <GalleryPage /> },
@@ -27,7 +28,8 @@ const routes: RouteObject[] = [
   { path: '/donate', element: <DonatePage /> },
   { path: '/privacy-policy', element: <PrivacyPolicyPage /> },
   { path: '/terms', element: <TermsPage /> },
-  { path: '/admin/login', element: <AdminLoginPage /> },
+  { path: '/admin-login', element: <AdminLoginPage /> },
+  { path: '/admin/login', element: <Navigate to="/admin-login" replace /> },
   {
     path: '/admin',
     element: (

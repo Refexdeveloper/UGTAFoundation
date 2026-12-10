@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom';
 import { useSiteContent } from '../../contexts/ContentContext';
+import { areas, workTagline } from '../../data/work';
 
 export default function Footer() {
-  const { foundation, programmes } = useSiteContent();
+  const { foundation } = useSiteContent();
   return (
     <footer className="relative overflow-hidden bg-brand-dark text-white">
       <div
         className="pointer-events-none absolute inset-0 opacity-40"
         style={{
           background:
-            'radial-gradient(ellipse at 20% 0%, rgba(232,145,15,0.25), transparent 50%), radial-gradient(ellipse at 80% 100%, rgba(26,122,102,0.45), transparent 45%)',
+            'radial-gradient(ellipse at 18% 0%, rgba(125,194,68,0.32), transparent 50%), radial-gradient(ellipse at 88% 100%, rgba(40,121,182,0.38), transparent 46%)',
         }}
       />
       <div className="container-ugta relative z-10 py-14 md:py-16">
@@ -18,9 +19,7 @@ export default function Footer() {
             <div className="mb-4 font-display text-2xl font-semibold">
               {foundation.shortName}
             </div>
-            <p className="text-sm leading-relaxed text-white/75">
-              {foundation.supporting}
-            </p>
+            <p className="text-sm leading-relaxed text-white/75">{workTagline}</p>
             <p className="mt-4 text-sm text-white/65">{foundation.location}</p>
           </div>
 
@@ -30,22 +29,22 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-white/75">
               <li>
-                <Link to="/about" className="hover:text-accent">
+                <Link to="/about" className="hover:text-brand">
                   Vision & Mission
                 </Link>
               </li>
               <li>
-                <Link to="/about#values" className="hover:text-accent">
+                <Link to="/about#values" className="hover:text-brand">
                   Our Values
                 </Link>
               </li>
               <li>
-                <Link to="/impact" className="hover:text-accent">
+                <Link to="/impact" className="hover:text-brand">
                   Our Impact
                 </Link>
               </li>
               <li>
-                <Link to="/reports" className="hover:text-accent">
+                <Link to="/reports" className="hover:text-brand">
                   Reports & Disclosures
                 </Link>
               </li>
@@ -57,18 +56,15 @@ export default function Footer() {
               Programme Areas
             </h3>
             <ul className="space-y-2 text-sm text-white/75">
-              {programmes.map((p) => (
-                <li key={p.id}>
-                  <Link
-                    to={`/programmes#${p.id}`}
-                    className="hover:text-accent"
-                  >
-                    {p.title}
+              {areas.map((area) => (
+                <li key={area.id}>
+                  <Link to={`/programmes/${area.id}`} className="hover:text-brand">
+                    {area.title}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link to="/gallery" className="hover:text-accent">
+                <Link to="/gallery" className="hover:text-brand">
                   Gallery
                 </Link>
               </li>
@@ -81,31 +77,31 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-white/75">
               <li>
-                <Link to="/donate" className="hover:text-accent">
+                <Link to="/donate" className="hover:text-brand">
                   Donate Now
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="hover:text-accent">
+                <Link to="/contact" className="hover:text-brand">
                   Contact / Grievance
                 </Link>
               </li>
               <li>
-                <Link to="/privacy-policy" className="hover:text-accent">
+                <Link to="/privacy-policy" className="hover:text-brand">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms" className="hover:text-accent">
+                <Link to="/terms" className="hover:text-brand">
                   Terms & Conditions
                 </Link>
               </li>
             </ul>
             <div className="mt-5 space-y-1 text-sm text-white/70">
-              <a href={`mailto:${foundation.email}`} className="block hover:text-accent">
+              <a href={`mailto:${foundation.email}`} className="block hover:text-brand">
                 {foundation.email}
               </a>
-              <a href={`tel:${foundation.phone.replace(/\s/g, '')}`} className="block hover:text-accent">
+              <a href={`tel:${foundation.phone.replace(/\s/g, '')}`} className="block hover:text-brand">
                 {foundation.phone}
               </a>
             </div>

@@ -2,6 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cfd6c8 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #cfd6c8;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #b7c2ae;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -12,7 +45,7 @@
   }
 
   ::selection {
-    @apply bg-brand/20 text-brand-dark;
+    @apply bg-brand/35 text-brand-dark;
   }
 }
 
@@ -26,7 +59,7 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-accent px-6 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-brand px-6 py-3 text-sm font-bold uppercase tracking-wide text-ink transition hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark;
   }
 
   .btn-secondary {
@@ -34,14 +67,152 @@
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border-2 border-brand px-6 py-3 text-sm font-bold uppercase tracking-wide text-brand transition hover:bg-brand hover:text-white;
+    @apply inline-flex items-center justify-center gap-2 rounded-md border-2 border-brand-dark px-6 py-3 text-sm font-bold uppercase tracking-wide text-brand-dark transition hover:bg-brand hover:text-ink;
   }
 
   .eyebrow {
-    @apply text-xs font-bold uppercase tracking-[0.18em] text-accent;
+    @apply font-display text-[1.35rem] font-semibold leading-snug text-brand md:text-[1.8rem] lg:text-[2.25rem];
   }
 
   .heading-display {
-    @apply font-display text-3xl font-semibold leading-tight text-ink md:text-4xl lg:text-5xl;
+    @apply font-display text-[1.125rem] font-semibold leading-tight text-ink md:text-[1.35rem] lg:text-[1.8rem];
+  }
+}
+
+@keyframes textRise {
+  from {
+    opacity: 0;
+    transform: translateY(2.25rem);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes loaderRing {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loaderMark {
+  0% {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes heroZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes heroEnterRight {
+  from {
+    transform: translate3d(6%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-zoom {
+  animation: heroZoom 8s ease-out forwards;
+}
+
+.hero-enter-right {
+  animation-name: heroEnterRight;
+  animation-duration: 1.5s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+@keyframes loaderIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-loader {
+  animation: loaderIn 0.28s ease-out both;
+}
+
+.page-loader-ring {
+  animation: loaderRing 0.9s linear infinite;
+}
+
+.page-loader-mark {
+  animation: loaderMark 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes heroFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-fade {
+  animation: heroFade 0.9s ease-out both;
+}
+
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main :is(h1, h2, h3, p, .scroll-rise):not(.animate-fadeUp, .hero-fade) {
+      animation: textRise both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main :is(h1, h2, h3, p, .scroll-rise):not(.animate-fadeUp, .hero-fade) {
+      opacity: 0;
+      transform: translateY(2.25rem);
+      filter: blur(8px);
+      transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    main :is(h1, h2, h3, p, .scroll-rise):not(.animate-fadeUp, .hero-fade)[data-inview='true'] {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-loader-ring,
+  .page-loader-mark,
+  .hero-zoom,
+  .hero-enter-right,
+  .hero-fade {
+    animation: none;
   }
 }

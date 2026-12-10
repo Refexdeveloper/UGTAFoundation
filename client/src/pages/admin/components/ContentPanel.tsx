@@ -84,8 +84,8 @@ export default function ContentPanel({ notify }: Props) {
             onClick={() => setActiveKey(section.key)}
             className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wide transition ${
               activeKey === section.key
-                ? 'bg-brand text-white'
-                : 'bg-brand-soft text-brand hover:bg-brand/10'
+                ? 'bg-brand text-ink'
+                : 'bg-brand-soft text-brand-dark hover:bg-brand/10'
             }`}
           >
             {section.label}
@@ -114,7 +114,7 @@ export default function ContentPanel({ notify }: Props) {
             value={jsonText}
             onChange={(e) => setJsonText(e.target.value)}
             spellCheck={false}
-            className="h-[28rem] w-full rounded-lg border border-brand/15 bg-surface p-4 font-mono text-xs leading-relaxed outline-none focus:border-brand"
+            className="h-[28rem] w-full rounded-lg border border-brand/15 bg-surface p-4 font-mono text-xs leading-relaxed outline-none focus:border-brand-dark"
           />
         )}
       </div>

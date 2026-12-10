@@ -1,26 +1,21 @@
 import { Link } from 'react-router-dom';
+import { areas } from '../../../data/work';
 
 const causes = [
   {
+    id: 'education',
     title: 'Enable every child to learn',
-    copy: 'Support school infrastructure, scholarships and digital inclusion for underserved learners.',
-    to: '/programmes#education',
-    image:
-      'https://images.unsplash.com/photo-1503676260726-1b71862b9b87?auto=format&fit=crop&w=1000&q=80',
+    copy: 'Early learning, student sponsorship and the schools and campuses that help young people thrive.',
   },
   {
-    title: 'Protect nature, build resilience',
-    copy: 'Fund waterbody restoration, mangrove plantations and clean-energy access for communities.',
-    to: '/programmes#sustainability',
-    image:
-      'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80',
+    id: 'sustainability',
+    title: 'Restore nature, build resilience',
+    copy: 'Waterbodies, mangroves, tree cover and clean energy for climate-resilient communities.',
   },
   {
-    title: 'Strengthen community health',
-    copy: 'Help expand school-based healthcare, preventive screenings and emergency preparedness.',
-    to: '/programmes#healthcare',
-    image:
-      'https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=1000&q=80',
+    id: 'healthcare',
+    title: 'Bring care closer',
+    copy: 'School wellness and screening that reach students and remote communities.',
   },
 ];
 
@@ -39,23 +34,24 @@ export default function SupportSection() {
         </div>
 
         <div className="grid gap-8 md:grid-cols-3">
-          {causes.map((cause) => (
-            <Link key={cause.title} to={cause.to} className="group block">
-              <div className="overflow-hidden">
-                <img
-                  src={cause.image}
-                  alt=""
-                  className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
-              <h3 className="mt-5 font-display text-xl font-semibold text-ink group-hover:text-brand">
-                {cause.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                {cause.copy}
-              </p>
-            </Link>
-          ))}
+          {causes.map((cause) => {
+            const area = areas.find((item) => item.id === cause.id);
+            return (
+              <Link key={cause.id} to={`/programmes/${cause.id}`} className="group block">
+                <div className="overflow-hidden">
+                  <img
+                    src={area?.image}
+                    alt=""
+                    className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <h3 className="mt-5 font-display text-xl font-semibold text-ink group-hover:text-brand-dark">
+                  {cause.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{cause.copy}</p>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

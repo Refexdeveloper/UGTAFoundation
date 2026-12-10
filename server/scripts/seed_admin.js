@@ -51,7 +51,7 @@ async function main() {
       console.log(`Created SuperAdmin: ${email}`);
     }
 
-    console.log('Login at /admin/login');
+    console.log('Login at /admin-login');
     console.log(`Email: ${email}`);
     if (!process.env.ADMIN_PASSWORD) {
       console.log('Password: UgtaAdmin!2026x (change after first login)');

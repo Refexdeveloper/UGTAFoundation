@@ -1,26 +1,22 @@
 import { Link } from 'react-router-dom';
-import { useSiteContent } from '../../../contexts/ContentContext';
+import { workIntro, workTagline } from '../../../data/work';
 
 export default function AboutIntro() {
-  const { foundation } = useSiteContent();
-
   return (
     <section className="section-pad bg-white">
-      <div className="container-ugta grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+      <div className="container-ugta grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          <p className="eyebrow mb-3">Who we are</p>
-          <h2 className="heading-display">
-            Creating meaningful and lasting social impact
-          </h2>
+          <p className="eyebrow mb-3">Our work, our impact</p>
+          <h2 className="heading-display">Creating meaningful and lasting social impact</h2>
+          <p className="mt-4 font-semibold text-ink">{workTagline}</p>
         </div>
-        <div className="lg:col-span-7">
-          <p className="text-base leading-relaxed text-ink-muted md:text-lg">
-            {foundation.about}
-          </p>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
-            {foundation.supporting}
-          </p>
-          <Link to="/about" className="btn-outline mt-8">
+        <div className="space-y-4 lg:col-span-7">
+          {workIntro.map((paragraph) => (
+            <p key={paragraph} className="text-base leading-relaxed text-ink-muted md:text-lg">
+              {paragraph}
+            </p>
+          ))}
+          <Link to="/about" className="btn-outline mt-4">
             Know more
             <i className="ri-arrow-right-line" />
           </Link>

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import Layout from '../../components/layout/Layout';
 import PageHero from '../../components/common/PageHero';
 import { useSiteContent } from '../../contexts/ContentContext';
+import { workIntro, workTagline } from '../../data/work';
 
 export default function AboutPage() {
   const { hash } = useLocation();
@@ -17,7 +18,6 @@ export default function AboutPage() {
   return (
     <Layout>
       <PageHero
-        eyebrow="About UGTA"
         title={foundation.legalName}
         subtitle={foundation.tagline}
         image="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=2000&q=80"
@@ -27,13 +27,15 @@ export default function AboutPage() {
         <div className="container-ugta grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="eyebrow mb-3">Our story</p>
-            <h2 className="heading-display text-3xl md:text-4xl">
+            <h2 className="heading-display text-[1.125rem] md:text-[1.35rem]">
               Empowering communities. Enabling opportunities.
             </h2>
           </div>
           <div className="space-y-4 text-base leading-relaxed text-ink-muted lg:col-span-8 md:text-lg">
-            <p>{foundation.about}</p>
-            <p>{foundation.supporting}</p>
+            {workIntro.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <p className="font-semibold text-ink">{workTagline}</p>
           </div>
         </div>
       </section>
@@ -42,7 +44,7 @@ export default function AboutPage() {
         <div className="container-ugta grid gap-10 md:grid-cols-2">
           <div>
             <p className="eyebrow mb-3">Vision</p>
-            <h2 className="font-display text-3xl font-semibold text-ink">
+            <h2 className="font-display text-[1.125rem] font-semibold text-ink">
               Our Vision
             </h2>
             <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
@@ -51,13 +53,13 @@ export default function AboutPage() {
           </div>
           <div>
             <p className="eyebrow mb-3">Mission</p>
-            <h2 className="font-display text-3xl font-semibold text-ink">
+            <h2 className="font-display text-[1.125rem] font-semibold text-ink">
               Our Mission
             </h2>
             <ul className="mt-4 space-y-3">
               {mission.map((item) => (
                 <li key={item} className="flex gap-3 text-ink-muted">
-                  <i className="ri-checkbox-circle-fill mt-0.5 text-brand" />
+                  <i className="ri-checkbox-circle-fill mt-0.5 text-brand-dark" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -78,7 +80,7 @@ export default function AboutPage() {
                 key={value}
                 className="border border-brand/10 bg-surface px-5 py-8 text-center"
               >
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-ink">
                   <i className="ri-heart-line text-xl" />
                 </div>
                 <h3 className="font-display text-xl font-semibold text-ink">

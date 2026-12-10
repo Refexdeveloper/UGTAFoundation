@@ -7,7 +7,6 @@ export default function PrivacyPolicyPage() {
   return (
     <Layout>
       <PageHero
-        eyebrow="Legal"
         title="Privacy Policy"
         subtitle="How we collect, use and protect information shared with UGTA Foundation."
         image="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=2000&q=80"
