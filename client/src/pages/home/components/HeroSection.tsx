@@ -62,7 +62,7 @@ export default function HeroSection() {
 
       <div className="container-ugta relative z-10 flex min-h-[88vh] flex-col justify-end pb-16 md:min-h-[92vh] md:pb-20">
         <h1
-          className="hero-fade max-w-3xl font-display text-4xl font-semibold leading-tight text-brand sm:text-5xl md:text-6xl lg:text-[4.25rem]"
+          className="hero-fade max-w-3xl font-display text-4xl font-semibold leading-tight text-white sm:text-5xl md:text-6xl lg:text-[4.25rem]"
           style={{ animationDelay: '0.15s' }}
         >
           {hero.title}
