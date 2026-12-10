@@ -2,26 +2,26 @@ import { Navigate, useParams } from 'react-router-dom';
 import Layout from '../../components/layout/Layout';
 import PageHero from '../../components/common/PageHero';
 import MetricValue from '../../components/common/MetricValue';
-import { areas, sdgs } from '../../data/work';
+import { sdgs } from '../../data/work';
+import { useSiteContent } from '../../contexts/ContentContext';
+import SdgIcon from '../../components/common/SdgIcon';
+
+const extraSdgTitles: Record<number, string> = {
+  8: 'Decent Work and Economic Growth',
+  16: 'Peace, Justice and Strong Institutions',
+};
 
 function SdgMark({ id }: { id: number }) {
+  if (id < 1 || id > 17) return null;
   const goal = sdgs.find((item) => item.id === id);
-  if (!goal) return null;
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold text-white"
-      style={{ backgroundColor: goal.color }}
-      title={goal.title}
-    >
-      <i className={goal.icon} />
-      {goal.id}
-    </span>
-  );
+  const title = goal?.title || extraSdgTitles[id] || `Sustainable Development Goal ${id}`;
+  return <SdgIcon id={id} title={title} className="h-24 w-24" />;
 }
 
 export default function ProgrammesPage() {
   const { areaId } = useParams();
-  const area = areas.find((item) => item.id === areaId);
+  const { workAreas } = useSiteContent();
+  const area = workAreas.find((item) => item.id === areaId);
 
   if (!area) return <Navigate to="/programmes/sustainability" replace />;
 
@@ -32,9 +32,9 @@ export default function ProgrammesPage() {
       <section className="section-pad bg-white">
         <div className="container-ugta">
           <p className="max-w-3xl text-base leading-relaxed text-ink-muted md:text-lg">{area.summary}</p>
-          {area.banner && (
+          {area.banner && (area.banner.title || area.banner.body) && (
             <div className="mt-8 flex gap-4 rounded-2xl bg-brand-soft px-5 py-5 md:px-6">
-              <i className="ri-drop-line mt-1 text-2xl text-brand-blue" />
+              <i className={`${area.banner.icon || 'ri-drop-line'} mt-1 text-2xl text-brand-blue`} />
               <div>
                 <h2 className="font-display text-xl font-semibold text-ink">{area.banner.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-muted md:text-base">{area.banner.body}</p>

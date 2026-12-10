@@ -192,6 +192,56 @@ export const galleryApi = {
   },
 };
 
+export const programmesApi = {
+  async getPublic() {
+    const res = await fetch(`${API_BASE}/api/programmes`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load programmes');
+    return body.data as { areas: import('../data/work').WorkArea[] };
+  },
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/programmes`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load programmes');
+    return body.data as { areas: import('../data/work').WorkArea[] };
+  },
+  async save(areas: import('../data/work').WorkArea[]) {
+    const res = await fetch(`${API_BASE}/api/cms/programmes`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify({ areas }),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save programmes');
+    return body.data as { areas: import('../data/work').WorkArea[] };
+  },
+};
+
+export const footerApi = {
+  async getPublic() {
+    const res = await fetch(`${API_BASE}/api/footer`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load footer');
+    return body.data as import('../data/footer').FooterContent;
+  },
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/footer`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load footer');
+    return body.data as import('../data/footer').FooterContent;
+  },
+  async save(footer: import('../data/footer').FooterContent) {
+    const res = await fetch(`${API_BASE}/api/cms/footer`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(footer),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save footer');
+    return body.data as import('../data/footer').FooterContent;
+  },
+};
+
 export const cmsApi = {
   async getPublicContent() {
     const res = await fetch(`${API_BASE}/api/content`);

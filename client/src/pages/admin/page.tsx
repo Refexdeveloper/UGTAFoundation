@@ -2,12 +2,15 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import HeaderEditor from './components/HeaderEditor';
+import FooterEditor from './components/FooterEditor';
 import HomeEditor from './components/HomeEditor';
 import GalleryEditor from './components/GalleryEditor';
+import ProgrammesEditor from './components/ProgrammesEditor';
 import UsersPanel from './components/UsersPanel';
 
 const pages = [
   { id: 'header', label: 'Header', icon: 'ri-layout-top-line' },
+  { id: 'footer', label: 'Footer', icon: 'ri-layout-bottom-line' },
   { id: 'home', label: 'Home', icon: 'ri-home-5-line' },
   { id: 'about', label: 'About', icon: 'ri-information-line' },
   { id: 'programmes', label: 'Programmes', icon: 'ri-book-open-line' },
@@ -151,10 +154,17 @@ export default function AdminDashboardPage() {
 
         <main className="min-h-0 flex-1 overflow-y-auto px-6 py-6 lg:px-8">
           {page === 'header' && <HeaderEditor notify={notify} />}
+          {page === 'footer' && <FooterEditor notify={notify} />}
           {page === 'home' && <HomeEditor notify={notify} />}
+          {page === 'programmes' && <ProgrammesEditor notify={notify} />}
           {page === 'gallery' && <GalleryEditor notify={notify} />}
           {page === 'users' && canManageUsers && <UsersPanel notify={notify} />}
-          {page !== 'home' && page !== 'header' && page !== 'gallery' && page !== 'users' && (
+          {page !== 'home' &&
+            page !== 'header' &&
+            page !== 'footer' &&
+            page !== 'programmes' &&
+            page !== 'gallery' &&
+            page !== 'users' && (
             <section className="flex min-h-full flex-col rounded-xl bg-white px-8 py-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
               <h1 className="text-[22px] font-bold tracking-tight">{current?.label}</h1>
               <div className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">

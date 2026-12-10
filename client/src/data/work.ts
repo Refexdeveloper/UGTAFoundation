@@ -27,7 +27,7 @@ export type WorkArea = {
   lead: string;
   summary: string;
   image: string;
-  banner?: { title: string; body: string };
+  banner?: { title: string; body: string; icon?: string };
   projects: Project[];
 };
 
@@ -126,7 +126,7 @@ export const areas: WorkArea[] = [
         metrics: [
           { to: 22155, suffix: ' sq. ft.', label: 'Area restored' },
           { to: 10000, suffix: ' KL', label: 'Approximate water-holding capacity' },
-          { prefix: 'Around ', to: 235, label: 'Households benefit' },
+          { to: 235, suffix: '+', label: 'Households benefit' },
         ],
       },
       {
@@ -137,7 +137,7 @@ export const areas: WorkArea[] = [
         icon: 'ri-plant-line',
         image: cover('1589556183130-530470785fab'),
         sdgs: [13, 14, 15],
-        metrics: [{ prefix: 'Approx. ', to: 10000, label: 'Mangrove saplings planted' }],
+        metrics: [{ prefix: '~', to: 10000, label: 'Mangrove saplings planted' }],
       },
       {
         title: 'Tree Plantation — Kendriya Vidyalaya',
@@ -147,7 +147,7 @@ export const areas: WorkArea[] = [
         icon: 'ri-seedling-line',
         image: cover('1502082553048-f009c37129b9'),
         sdgs: [4, 13, 15],
-        metrics: [{ prefix: 'Approx. ', to: 2000, label: 'Saplings planted' }],
+        metrics: [{ prefix: '~', to: 2000, label: 'Saplings planted' }],
       },
       {
         title: 'Solar Energy Access — Mahavir Vidya Mandir',

@@ -56,6 +56,8 @@ app.use('/api', require('./routes/cms'));
 app.use('/api', require('./routes/home'));
 app.use('/api', require('./routes/header'));
 app.use('/api', require('./routes/gallery'));
+app.use('/api', require('./routes/programmes'));
+app.use('/api', require('./routes/footer'));
 app.use('/api', require('./routes/uploads'));
 app.use('/api', require('./routes/contact'));
 

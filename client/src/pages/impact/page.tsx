@@ -3,6 +3,7 @@ import Layout from '../../components/layout/Layout';
 import PageHero from '../../components/common/PageHero';
 import MetricValue from '../../components/common/MetricValue';
 import { highlights, sdgs, workIntro } from '../../data/work';
+import SdgIcon from '../../components/common/SdgIcon';
 
 export default function ImpactPage() {
   return (
@@ -54,15 +55,7 @@ export default function ImpactPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {sdgs.filter((goal) => [3, 4, 5, 6, 7, 10, 11, 13, 14, 15, 17].includes(goal.id)).map((goal) => (
               <article key={goal.id} className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm">
-                <span
-                  className="grid h-16 w-16 shrink-0 place-items-center rounded-xl text-white"
-                  style={{ backgroundColor: goal.color }}
-                >
-                  <span className="text-center leading-none">
-                    <i className={`${goal.icon} text-xl`} />
-                    <span className="mt-1 block text-sm font-bold">{goal.id}</span>
-                  </span>
-                </span>
+                <SdgIcon id={goal.id} title={goal.title} className="h-20 w-20 shrink-0" />
                 <div>
                   <h3 className="font-semibold text-ink">
                     SDG {goal.id} · {goal.title}

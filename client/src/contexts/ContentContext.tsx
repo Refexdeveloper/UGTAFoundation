@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { cmsApi, headerApi, homeApi } from '../services/api';
+import { cmsApi, footerApi, headerApi, homeApi, programmesApi } from '../services/api';
 import {
   foundation as defaultFoundation,
   mission as defaultMission,
@@ -17,6 +17,8 @@ import {
   reportTypes as defaultReports,
 } from '../data/content';
 import { defaultHome, type HomeContent } from '../data/homeContent';
+import { areas as defaultAreas, type WorkArea } from '../data/work';
+import { defaultFooter, type FooterContent } from '../data/footer';
 
 export type HomeHero = {
   eyebrow: string;
@@ -42,6 +44,8 @@ type SiteData = {
   programmes: typeof defaultProgrammes;
   gallery: typeof defaultGallery;
   reports: string[];
+  workAreas: WorkArea[];
+  footer: FooterContent;
 };
 
 function heroFromHome(home: HomeContent): HomeHero {
@@ -71,6 +75,8 @@ const defaults: SiteData = {
   programmes: defaultProgrammes,
   gallery: defaultGallery,
   reports: defaultReports,
+  workAreas: defaultAreas,
+  footer: defaultFooter,
 };
 
 const LOGO_CACHE_KEY = 'ugta_header_logo';
@@ -118,8 +124,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       cmsApi.getPublicContent().catch(() => null),
       homeApi.getPublic().catch(() => null),
       headerApi.getPublic().catch(() => null),
+      programmesApi.getPublic().catch(() => null),
+      footerApi.getPublic().catch(() => null),
     ])
-      .then(async ([payload, home, header]) => {
+      .then(async ([payload, home, header, programmes, footer]) => {
         const page = home || defaults.home;
         const logoUrl = header?.logoUrl || '';
         if (!cancelled && logoUrl) setData((current) => ({ ...current, header: { logoUrl } }));
@@ -139,6 +147,8 @@ export function ContentProvider({ children }: { children: ReactNode }) {
             (payload?.programmes as SiteData['programmes']) || defaults.programmes,
           gallery: (payload?.gallery as SiteData['gallery']) || defaults.gallery,
           reports: (payload?.reports as string[]) || defaults.reports,
+          workAreas: programmes?.areas?.length ? programmes.areas : defaults.workAreas,
+          footer: footer || defaults.footer,
         });
         setReady(true);
       })

@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useSiteContent } from '../../contexts/ContentContext';
-import { areas, workTagline } from '../../data/work';
 
 export default function Footer() {
-  const { foundation } = useSiteContent();
+  const { footer } = useSiteContent();
   return (
     <footer className="relative overflow-hidden bg-brand-dark text-white">
       <div
@@ -17,106 +16,59 @@ export default function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
             <div className="mb-4 font-display text-2xl font-semibold">
-              {foundation.shortName}
+              {footer.brandName}
             </div>
-            <p className="text-sm leading-relaxed text-white/75">{workTagline}</p>
-            <p className="mt-4 text-sm text-white/65">{foundation.location}</p>
+            <p className="text-sm leading-relaxed text-white/75">{footer.tagline}</p>
+            {footer.location && <p className="mt-4 text-sm text-white/65">{footer.location}</p>}
           </div>
 
-          <div>
-            <h3 className="mb-4 text-sm font-bold uppercase tracking-wider">
-              About UGTA
-            </h3>
-            <ul className="space-y-2 text-sm text-white/75">
-              <li>
-                <Link to="/about" className="hover:text-brand">
-                  Vision & Mission
-                </Link>
-              </li>
-              <li>
-                <Link to="/about#values" className="hover:text-brand">
-                  Our Values
-                </Link>
-              </li>
-              <li>
-                <Link to="/impact" className="hover:text-brand">
-                  Our Impact
-                </Link>
-              </li>
-              <li>
-                <Link to="/reports" className="hover:text-brand">
-                  Reports & Disclosures
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-4 text-sm font-bold uppercase tracking-wider">
-              Programme Areas
-            </h3>
-            <ul className="space-y-2 text-sm text-white/75">
-              {areas.map((area) => (
-                <li key={area.id}>
-                  <Link to={`/programmes/${area.id}`} className="hover:text-brand">
-                    {area.title}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link to="/gallery" className="hover:text-brand">
-                  Gallery
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-4 text-sm font-bold uppercase tracking-wider">
-              Get Involved
-            </h3>
-            <ul className="space-y-2 text-sm text-white/75">
-              <li>
-                <Link to="/donate" className="hover:text-brand">
-                  Donate Now
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="hover:text-brand">
-                  Contact / Grievance
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy-policy" className="hover:text-brand">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="/terms" className="hover:text-brand">
-                  Terms & Conditions
-                </Link>
-              </li>
-            </ul>
-            <div className="mt-5 space-y-1 text-sm text-white/70">
-              <a href={`mailto:${foundation.email}`} className="block hover:text-brand">
-                {foundation.email}
-              </a>
-              <a href={`tel:${foundation.phone.replace(/\s/g, '')}`} className="block hover:text-brand">
-                {foundation.phone}
-              </a>
+          {footer.columns.map((column, columnIndex) => (
+            <div key={column.id || column.title}>
+              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider">{column.title}</h3>
+              <ul className="space-y-2 text-sm text-white/75">
+                {column.links.map((link) => (
+                  <li key={link.id || `${column.title}-${link.href}`}>
+                    {link.href.startsWith('/') ? (
+                      <Link to={link.href} className="hover:text-brand">
+                        {link.label}
+                      </Link>
+                    ) : (
+                      <a href={link.href} className="hover:text-brand">
+                        {link.label}
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {columnIndex === footer.columns.length - 1 && (footer.email || footer.phone) && (
+                <div className="mt-5 space-y-1 text-sm text-white/70">
+                  {footer.email && (
+                    <a href={`mailto:${footer.email}`} className="block hover:text-brand">
+                      {footer.email}
+                    </a>
+                  )}
+                  {footer.phone && (
+                    <a href={`tel:${footer.phone.replace(/\s/g, '')}`} className="block hover:text-brand">
+                      {footer.phone}
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
-          </div>
+          ))}
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-white/55 md:flex-row md:items-center md:justify-between">
           <p>
-            © {new Date().getFullYear()} {foundation.legalName}. All rights
-            reserved.
+            © {new Date().getFullYear()} {footer.legalName}. All rights reserved.
           </p>
-          <p>
-            12A: {foundation.registrations['12A']} · 80G:{' '}
-            {foundation.registrations['80G']}
-          </p>
+          {(footer.registration12a || footer.registration80g) && (
+            <p>
+              {footer.registration12a && <>12A: {footer.registration12a}</>}
+              {footer.registration12a && footer.registration80g && ' · '}
+              {footer.registration80g && <>80G: {footer.registration80g}</>}
+            </p>
+          )}
         </div>
       </div>
     </footer>

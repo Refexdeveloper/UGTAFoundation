@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { areas } from '../../../data/work';
+import { useSiteContent } from '../../../contexts/ContentContext';
 
 const causes = [
   {
@@ -20,6 +20,7 @@ const causes = [
 ];
 
 export default function SupportSection() {
+  const { workAreas } = useSiteContent();
   return (
     <section className="section-pad bg-white">
       <div className="container-ugta">
@@ -35,7 +36,7 @@ export default function SupportSection() {
 
         <div className="grid gap-8 md:grid-cols-3">
           {causes.map((cause) => {
-            const area = areas.find((item) => item.id === cause.id);
+            const area = workAreas.find((item) => item.id === cause.id);
             return (
               <Link key={cause.id} to={`/programmes/${cause.id}`} className="group block">
                 <div className="overflow-hidden">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { areas } from '../../../data/work';
+import { useSiteContent } from '../../../contexts/ContentContext';
 
 const SLIDE_MS = 6000;
 
@@ -8,6 +8,8 @@ export default function ProgrammesSection() {
   const [index, setIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [timer, setTimer] = useState(0);
+  const { workAreas } = useSiteContent();
+  const areas = workAreas;
   const count = areas.length;
   const active = count ? index % count : 0;
 

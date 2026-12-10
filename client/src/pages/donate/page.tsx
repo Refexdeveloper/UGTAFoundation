@@ -2,10 +2,9 @@ import { Link } from 'react-router-dom';
 import Layout from '../../components/layout/Layout';
 import PageHero from '../../components/common/PageHero';
 import { useSiteContent } from '../../contexts/ContentContext';
-import { areas } from '../../data/work';
 
 export default function DonatePage() {
-  const { foundation } = useSiteContent();
+  const { foundation, workAreas } = useSiteContent();
   return (
     <Layout>
       <PageHero
@@ -66,7 +65,7 @@ export default function DonatePage() {
                 Where your support goes
               </h3>
               <ul className="mt-6 space-y-4 text-sm text-ink/80">
-                {areas.map((area) => (
+                {workAreas.map((area) => (
                   <li key={area.id} className="flex gap-3">
                     <i className={`${area.icon} text-xl text-brand-dark`} />
                     <span>
