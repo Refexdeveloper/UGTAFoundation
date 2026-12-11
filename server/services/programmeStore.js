@@ -201,7 +201,7 @@ function cleanAreas(body) {
     if (!area) fail('Sustainability, Education, and Healthcare are all required');
     const projects = Array.isArray(area.projects) ? area.projects : [];
     if (projects.length > 24) fail('Each programme can have up to 24 projects');
-    const title = required(area.title, 200, 'Page title');
+    const title = text(area.title, 200);
     return {
       slug,
       sortOrder: index,
@@ -214,11 +214,12 @@ function cleanAreas(body) {
       bannerBody: text(area.banner?.body, 4000),
       bannerIcon: iconValue(area.banner?.icon, 'Banner icon'),
       projects: projects.map((project) => {
-        const projectTitle = required(project.title, 200, 'Project title');
+        const projectTitle = text(project.title, 200);
+        const projectLabel = projectTitle || 'this project';
         const metrics = Array.isArray(project.metrics) ? project.metrics : [];
         const sdgs = Array.isArray(project.sdgs) ? project.sdgs : [];
-        if (metrics.length > 12) fail(`“${projectTitle}” can have up to 12 figures`);
-        if (sdgs.length > 17) fail(`“${projectTitle}” has too many SDG icons`);
+        if (metrics.length > 12) fail(`“${projectLabel}” can have up to 12 figures`);
+        if (sdgs.length > 17) fail(`“${projectLabel}” has too many SDG icons`);
         const goalIds = [];
         sdgs.forEach((goal) => {
           const id = Number(goal);
@@ -230,10 +231,10 @@ function cleanAreas(body) {
           title: projectTitle,
           place: text(project.place, 160),
           tagline: text(project.tagline, 300),
-          body: required(project.body, 8000, `Description for ${projectTitle}`),
+          body: required(project.body, 8000, `Description for ${projectLabel}`),
           icon: iconValue(project.icon, 'Project icon'),
-          image: imageValue(project.image, `Image for ${projectTitle}`),
-          metrics: metrics.map((metric) => metricValue(metric, projectTitle)),
+          image: imageValue(project.image, `Image for ${projectLabel}`),
+          metrics: metrics.map((metric) => metricValue(metric, projectLabel)),
           sdgs: goalIds,
         };
       }),

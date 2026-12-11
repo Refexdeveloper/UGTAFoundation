@@ -112,13 +112,15 @@ export default function ProgrammesSection() {
   return (
     <section className="bg-surface py-12 md:py-16" aria-roledescription="carousel" aria-label="Areas of work">
       <div className="container-ugta">
-        <div className="mx-auto mb-8 max-w-2xl text-center">
-          <p className="eyebrow mb-3">{programmes.eyebrow || 'What we do'}</p>
-          <h2 className="heading-display">{programmes.heading || 'Three areas of work'}</h2>
-          {programmes.description ? (
-            <p className="mt-3 text-sm text-ink-muted md:text-base">{programmes.description}</p>
-          ) : null}
-        </div>
+        {programmes.eyebrow || programmes.heading || programmes.description ? (
+          <div className="mx-auto mb-8 max-w-2xl text-center">
+            {programmes.eyebrow ? <p className="eyebrow mb-3">{programmes.eyebrow}</p> : null}
+            {programmes.heading ? <h2 className="heading-display">{programmes.heading}</h2> : null}
+            {programmes.description ? (
+              <p className="mt-3 text-sm text-ink-muted md:text-base">{programmes.description}</p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <div className="px-3 sm:px-6 lg:px-10">
@@ -155,13 +157,15 @@ export default function ProgrammesSection() {
                 }`}
               />
               <div className={`absolute inset-x-0 bottom-0 ${card.featured ? 'p-5 md:p-7' : 'p-3 md:p-4'}`}>
-                <h3
-                  className={`font-display font-semibold text-white ${
-                    card.featured ? 'text-2xl md:text-4xl' : 'line-clamp-3 text-sm md:text-lg'
-                  }`}
-                >
-                  {card.area.title}
-                </h3>
+                {card.area.title ? (
+                  <h3
+                    className={`font-display font-semibold text-white ${
+                      card.featured ? 'text-2xl md:text-4xl' : 'line-clamp-3 text-sm md:text-lg'
+                    }`}
+                  >
+                    {card.area.title}
+                  </h3>
+                ) : null}
                 {card.featured && (
                   <p className="mt-2 max-w-xl text-sm text-white/85 md:text-base">{card.area.lead}</p>
                 )}

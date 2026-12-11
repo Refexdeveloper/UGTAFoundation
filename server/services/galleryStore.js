@@ -1,6 +1,12 @@
-const { Op } = require('sequelize');
+const { Op, DataTypes } = require('sequelize');
 const { sequelize, GalleryCard, GalleryCardImage } = require('../models');
 const defaults = require('../data/galleryDefaults');
+
+const AREAS = ['sustainability', 'education', 'healthcare'];
+const AREA_BY_TITLE = {
+  'Ekal Vidyalaya': 'education',
+  'Madras Seva Sadan': 'healthcare',
+};
 
 function fail(message) {
   const error = new Error(message);
@@ -31,10 +37,16 @@ function imageValue(value) {
   return cleaned;
 }
 
+function areaValue(value) {
+  const cleaned = text(value, 20);
+  return AREAS.includes(cleaned) ? cleaned : 'sustainability';
+}
+
 function present(cards) {
   return {
     cards: cards.map((card) => ({
       id: card.id,
+      area: areaValue(card.area),
       title: card.title,
       caption: card.caption,
       images: (card.images || [])
@@ -49,16 +61,34 @@ function present(cards) {
   };
 }
 
+async function ensureAreaColumn() {
+  const query = sequelize.getQueryInterface();
+  const columns = await query.describeTable('gallery_cards');
+  if (columns.area) return;
+  await query.addColumn('gallery_cards', 'area', {
+    type: DataTypes.STRING(20),
+    allowNull: false,
+    defaultValue: 'sustainability',
+  });
+  await Promise.all(
+    Object.entries(AREA_BY_TITLE).map(([title, area]) => GalleryCard.update({ area }, { where: { title } }))
+  );
+}
+
 async function ensureGallery() {
+  await ensureAreaColumn();
   const count = await GalleryCard.count();
   if (count) return;
   await sequelize.transaction(async (transaction) => {
+    const placed = { sustainability: 0, education: 0, healthcare: 0 };
     for (let index = 0; index < defaults.length; index += 1) {
       const story = defaults[index];
+      const area = areaValue(story.area);
       const card = await GalleryCard.create(
-        { title: story.title, caption: story.caption, sort_order: index },
+        { title: story.title, caption: story.caption, area, sort_order: placed[area] },
         { transaction }
       );
+      placed[area] += 1;
       await GalleryCardImage.create(
         {
           card_id: card.id,
@@ -78,6 +108,7 @@ async function readGallery() {
     include: [{ model: GalleryCardImage, as: 'images' }],
     order: [
       ['sort_order', 'ASC'],
+      ['id', 'ASC'],
       [{ model: GalleryCardImage, as: 'images' }, 'sort_order', 'ASC'],
     ],
   });
@@ -85,6 +116,7 @@ async function readGallery() {
 }
 
 async function saveGallery(body) {
+  await ensureAreaColumn();
   const incoming = Array.isArray(body.cards) ? body.cards : null;
   if (!incoming) fail('Gallery cards are required');
   if (incoming.length > 40) fail('Add no more than 40 gallery cards');
@@ -94,7 +126,8 @@ async function saveGallery(body) {
     if (!images.length || images.length > 24) fail('Each card needs between 1 and 24 images');
     return {
       id: Number(card.id),
-      title: required(card.title, 200, 'Card title'),
+      area: areaValue(card.area),
+      title: text(card.title, 200),
       caption: text(card.caption, 400),
       images: images.map((image) => ({
         id: Number(image.id),
@@ -116,16 +149,22 @@ async function saveGallery(body) {
       await GalleryCard.destroy({ where: { id: { [Op.in]: removedIds } }, transaction });
     }
 
+    const placed = { sustainability: 0, education: 0, healthcare: 0 };
     for (let index = 0; index < cards.length; index += 1) {
       const card = cards[index];
+      const sortOrder = placed[card.area];
+      placed[card.area] += 1;
       let row = Number.isInteger(card.id) && card.id > 0
         ? await GalleryCard.findByPk(card.id, { transaction })
         : null;
       if (row) {
-        await row.update({ title: card.title, caption: card.caption, sort_order: index }, { transaction });
+        await row.update(
+          { title: card.title, caption: card.caption, area: card.area, sort_order: sortOrder },
+          { transaction }
+        );
       } else {
         row = await GalleryCard.create(
-          { title: card.title, caption: card.caption, sort_order: index },
+          { title: card.title, caption: card.caption, area: card.area, sort_order: sortOrder },
           { transaction }
         );
       }

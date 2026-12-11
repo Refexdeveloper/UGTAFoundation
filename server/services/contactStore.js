@@ -103,7 +103,7 @@ async function saveHero(body) {
   const row = await ensureContact();
   await row.update({
     hero: {
-      title: required(body.title, 200, 'Title'),
+      title: text(body.title, 200),
       subtitle: text(body.subtitle, 500),
       image_url: imageValue(body.imageUrl),
       object_position: positionValue(body.objectPosition),
@@ -116,8 +116,8 @@ async function saveDetails(body) {
   const row = await ensureContact();
   await row.update({
     details: {
-      eyebrow: required(body.eyebrow, 120, 'Eyebrow'),
-      heading: required(body.heading, 200, 'Heading'),
+      eyebrow: text(body.eyebrow, 120),
+      heading: text(body.heading, 200),
       items: detailPayload(body.items),
     },
   });

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { contactPageApi } from '../../../services/api';
 import { defaultContactPage, type ContactKind, type ContactPageContent } from '../../../data/contactContent';
 import ImageField from './ImageField';
+import OrderControls, { moveTo } from './OrderControls';
 
 type Tab = 'hero' | 'details';
 
@@ -161,6 +162,18 @@ export default function ContactEditor({
             </button>
             {page.details.items.map((item, index) => (
               <div key={`detail-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={page.details.items.length}
+                    onMove={(to) =>
+                      setPage({
+                        ...page,
+                        details: { ...page.details, items: moveTo(page.details.items, index, to) },
+                      })
+                    }
+                  />
+                </div>
                 <label className="block">
                   <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink-muted">Type</span>
                   <select

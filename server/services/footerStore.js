@@ -132,7 +132,7 @@ function cleanFooter(body) {
       if (!links.length || links.length > 12) fail('Each column needs between 1 and 12 links');
       return {
         id: Number(column.id),
-        title: required(column.title, 80, 'Column title'),
+        title: text(column.title, 80),
         links: links.map((link) => ({
           label: required(link.label, 120, 'Link label'),
           href: linkValue(link.href),

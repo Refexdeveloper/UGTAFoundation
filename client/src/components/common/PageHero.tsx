@@ -16,9 +16,9 @@ export default function PageHero({ title, subtitle, image, position }: PageHeroP
       />
       <div className="absolute inset-0 bg-gradient-to-r from-brand-dark/90 via-brand-dark/70 to-brand-dark/35" />
       <div className="container-ugta relative z-10 flex min-h-[42vh] flex-col justify-end pb-12 pt-24 md:min-h-[48vh] md:pb-16">
-        <h1 className="max-w-3xl font-display text-4xl font-semibold text-white md:text-5xl">
-          {title}
-        </h1>
+        {title ? (
+          <h1 className="max-w-3xl font-display text-4xl font-semibold text-white md:text-5xl">{title}</h1>
+        ) : null}
         {subtitle && (
           <p className="mt-4 max-w-2xl text-base text-white/85 md:text-lg">
             {subtitle}

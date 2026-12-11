@@ -9,10 +9,14 @@ export default function SupportSection() {
     <section className="section-pad bg-white">
       <div className="container-ugta">
         <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-xl">
-            <p className="eyebrow mb-3">{support.eyebrow || 'Support a cause'}</p>
-            <h2 className="heading-display">{support.heading}</h2>
-          </div>
+          {support.eyebrow || support.heading ? (
+            <div className="max-w-xl">
+              {support.eyebrow ? <p className="eyebrow mb-3">{support.eyebrow}</p> : null}
+              {support.heading ? <h2 className="heading-display">{support.heading}</h2> : null}
+            </div>
+          ) : (
+            <div />
+          )}
           <Link to={support.ctaLink || '/donate'} className="btn-primary self-start md:self-auto">
             {support.ctaLabel || 'Donate Now'}
           </Link>
@@ -28,9 +32,11 @@ export default function SupportSection() {
                   className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                 />
               </div>
-              <h3 className="mt-5 font-display text-xl font-semibold text-ink group-hover:text-brand-dark">
-                {card.title}
-              </h3>
+              {card.title ? (
+                <h3 className="mt-5 font-display text-xl font-semibold text-ink group-hover:text-brand-dark">
+                  {card.title}
+                </h3>
+              ) : null}
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">{card.copy}</p>
             </Link>
           ))}

@@ -33,12 +33,11 @@ export default function ProgrammesPage() {
         <div className="container-ugta">
           <p className="max-w-3xl text-base leading-relaxed text-ink-muted md:text-lg">{area.summary}</p>
           {area.banner && (area.banner.title || area.banner.body) && (
-            <div className="mt-8 flex gap-4 rounded-2xl bg-brand-soft px-5 py-5 md:px-6">
-              <i className={`${area.banner.icon || 'ri-drop-line'} mt-1 text-2xl text-brand-blue`} />
-              <div>
+            <div className="mt-8 rounded-2xl bg-brand-soft px-5 py-5 md:px-6">
+              {area.banner.title ? (
                 <h2 className="font-display text-xl font-semibold text-ink">{area.banner.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted md:text-base">{area.banner.body}</p>
-              </div>
+              ) : null}
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted md:text-base">{area.banner.body}</p>
             </div>
           )}
         </div>
@@ -64,15 +63,12 @@ export default function ProgrammesPage() {
                     imageLeft ? 'lg:order-2' : 'lg:order-1'
                   }`}
                 >
-                  <div className="flex items-start gap-4">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-soft text-xl text-brand-dark">
-                      <i className={project.icon} />
-                    </span>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-brand-dark">{project.place}</p>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-brand-dark">{project.place}</p>
+                    {project.title ? (
                       <h2 className="mt-1 font-display text-2xl font-semibold text-ink">{project.title}</h2>
-                      <p className="mt-1 text-sm font-semibold text-ink">{project.tagline}</p>
-                    </div>
+                    ) : null}
+                    <p className="mt-1 text-sm font-semibold text-ink">{project.tagline}</p>
                   </div>
                   <p className="mt-4 text-sm leading-relaxed text-ink-muted md:text-base">{project.body}</p>
                   <div className="mt-5 grid grid-cols-2 gap-3">

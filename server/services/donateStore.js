@@ -128,7 +128,7 @@ async function saveHero(body) {
   const row = await ensureDonate();
   await row.update({
     hero: {
-      title: required(body.title, 200, 'Title'),
+      title: text(body.title, 200),
       subtitle: text(body.subtitle, 400),
       image_url: imageValue(body.imageUrl),
       object_position: positionValue(body.objectPosition),
@@ -141,8 +141,8 @@ async function saveIntro(body) {
   const row = await ensureDonate();
   await row.update({
     intro: {
-      eyebrow: required(body.eyebrow, 120, 'Eyebrow'),
-      heading: required(body.heading, 200, 'Heading'),
+      eyebrow: text(body.eyebrow, 120),
+      heading: text(body.heading, 200),
       body: required(body.body, 2000, 'Text'),
       points: lines(body.points, 8, 'points'),
     },
@@ -154,7 +154,7 @@ async function saveDirect(body) {
   const row = await ensureDonate();
   await row.update({
     direct: {
-      heading: required(body.heading, 200, 'Heading'),
+      heading: text(body.heading, 200),
       before: required(body.before, 200, 'Text before the email'),
       email: emailValue(body.email),
       after: required(body.after, 300, 'Text after the email'),
@@ -171,11 +171,11 @@ async function saveSupport(body) {
   const row = await ensureDonate();
   await row.update({
     support: {
-      heading: required(body.heading, 200, 'Heading'),
+      heading: text(body.heading, 200),
       button_label: required(body.buttonLabel, 80, 'Button label'),
       items: items.map((item) => ({
         icon: iconValue(item.icon),
-        title: required(item.title, 200, 'Title'),
+        title: text(item.title, 200),
         lead: required(item.lead, 400, 'Description'),
       })),
     },

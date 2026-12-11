@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { programmesApi } from '../../../services/api';
 import type { Metric, Project, WorkArea } from '../../../data/work';
 import ImageField from './ImageField';
+import OrderControls, { moveTo } from './OrderControls';
 
 const fieldClass =
   'w-full rounded-lg border border-[#e4e7ec] bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-dark';
@@ -19,26 +20,6 @@ const sections: { id: Section; label: string }[] = [
   { id: 'intro', label: 'Introduction' },
   { id: 'highlight', label: 'Highlight' },
   { id: 'projects', label: 'Projects' },
-];
-
-const icons = [
-  ['ri-leaf-line', 'Leaf'],
-  ['ri-drop-line', 'Water'],
-  ['ri-water-flash-line', 'Pond'],
-  ['ri-landscape-line', 'Landscape'],
-  ['ri-plant-line', 'Plant'],
-  ['ri-seedling-line', 'Seedling'],
-  ['ri-sun-line', 'Sun'],
-  ['ri-lightbulb-flash-line', 'Light'],
-  ['ri-global-line', 'Globe'],
-  ['ri-book-open-line', 'Book'],
-  ['ri-book-2-line', 'Learning'],
-  ['ri-home-heart-line', 'Home'],
-  ['ri-graduation-cap-line', 'Graduation'],
-  ['ri-building-4-line', 'Campus'],
-  ['ri-basketball-line', 'Sport'],
-  ['ri-heart-pulse-line', 'Health'],
-  ['ri-stethoscope-line', 'Clinic'],
 ];
 
 const goals = [
@@ -60,15 +41,6 @@ const goals = [
   [16, 'Peace and Justice'],
   [17, 'Partnerships'],
 ] as const;
-
-function moveItem<T>(list: T[], index: number, direction: -1 | 1) {
-  const next = index + direction;
-  if (next < 0 || next >= list.length) return list;
-  const copy = list.slice();
-  const [item] = copy.splice(index, 1);
-  copy.splice(next, 0, item);
-  return copy;
-}
 
 function blankProject(): Project {
   return {
@@ -108,20 +80,6 @@ function Field({
       <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink-muted">{label}</span>
       {children}
     </label>
-  );
-}
-
-function IconSelect({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const known = icons.some(([icon]) => icon === value);
-  return (
-    <select value={value} onChange={(event) => onChange(event.target.value)} className={fieldClass}>
-      {!known && value && <option value={value}>{value}</option>}
-      {icons.map(([icon, label]) => (
-        <option key={icon} value={icon}>
-          {label}
-        </option>
-      ))}
-    </select>
   );
 }
 
@@ -245,15 +203,12 @@ export default function ProgrammesEditor({
       <section className="mt-8">
         <h3 className="text-sm font-bold uppercase tracking-wide text-[#667085]">Page hero</h3>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="Title">
+          <Field label="Title" className="md:col-span-2">
             <input
               value={area.title}
               onChange={(event) => updateArea({ ...area, title: event.target.value })}
               className={fieldClass}
             />
-          </Field>
-          <Field label="Icon">
-            <IconSelect value={area.icon} onChange={(icon) => updateArea({ ...area, icon })} />
           </Field>
           <Field label="Subtitle" className="md:col-span-2">
             <textarea
@@ -294,7 +249,7 @@ export default function ProgrammesEditor({
         <h3 className="text-sm font-bold uppercase tracking-wide text-[#667085]">Highlight band</h3>
         <p className="mt-1 text-sm text-[#667085]">Leave the title and text empty to hide this band.</p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="Title">
+          <Field label="Title" className="md:col-span-2">
             <input
               value={area.banner?.title || ''}
               onChange={(event) =>
@@ -304,17 +259,6 @@ export default function ProgrammesEditor({
                 })
               }
               className={fieldClass}
-            />
-          </Field>
-          <Field label="Icon">
-            <IconSelect
-              value={area.banner?.icon || 'ri-drop-line'}
-              onChange={(icon) =>
-                updateArea({
-                  ...area,
-                  banner: { title: area.banner?.title || '', body: area.banner?.body || '', icon },
-                })
-              }
             />
           </Field>
           <Field label="Text" className="md:col-span-2">
@@ -354,9 +298,7 @@ export default function ProgrammesEditor({
               index={index}
               total={area.projects.length}
               onChange={(next) => updateProject(index, next)}
-              onMove={(direction) =>
-                updateArea({ ...area, projects: moveItem(area.projects, index, direction) })
-              }
+              onMove={(to) => updateArea({ ...area, projects: moveTo(area.projects, index, to) })}
               onRemove={() =>
                 updateArea({ ...area, projects: area.projects.filter((_, itemIndex) => itemIndex !== index) })
               }
@@ -381,7 +323,7 @@ function ProjectCard({
   index: number;
   total: number;
   onChange: (project: Project) => void;
-  onMove: (direction: -1 | 1) => void;
+  onMove: (to: number) => void;
   onRemove: () => void;
 }) {
   const updateMetric = (metricIndex: number, metric: Metric) => {
@@ -399,17 +341,7 @@ function ProjectCard({
           {project.title ? ` · ${project.title}` : ''}
         </h4>
         <div className="flex items-center gap-3 text-sm font-semibold">
-          <button type="button" disabled={index === 0} onClick={() => onMove(-1)} className="text-brand-dark disabled:opacity-30">
-            Up
-          </button>
-          <button
-            type="button"
-            disabled={index === total - 1}
-            onClick={() => onMove(1)}
-            className="text-brand-dark disabled:opacity-30"
-          >
-            Down
-          </button>
+          <OrderControls index={index} total={total} onMove={onMove} />
           <button type="button" onClick={onRemove} className="text-red-600">
             Remove
           </button>
@@ -436,9 +368,6 @@ function ProjectCard({
             onChange={(event) => onChange({ ...project, tagline: event.target.value })}
             className={fieldClass}
           />
-        </Field>
-        <Field label="Icon">
-          <IconSelect value={project.icon} onChange={(icon) => onChange({ ...project, icon })} />
         </Field>
       </div>
       <Field label="Description" className="mt-4">
@@ -474,7 +403,15 @@ function ProjectCard({
         </p>
         <div className="space-y-3">
           {project.metrics.map((metric, metricIndex) => (
-            <div key={metricIndex} className="grid gap-2 rounded-lg bg-[#f7f8fa] p-3 md:grid-cols-[90px_120px_90px_1fr_auto]">
+            <div key={metricIndex} className="space-y-2 rounded-lg bg-[#f7f8fa] p-3">
+              <div className="flex justify-end">
+                <OrderControls
+                  index={metricIndex}
+                  total={project.metrics.length}
+                  onMove={(to) => onChange({ ...project, metrics: moveTo(project.metrics, metricIndex, to) })}
+                />
+              </div>
+            <div className="grid gap-2 md:grid-cols-[90px_120px_90px_1fr_auto]">
               <input
                 value={metric.prefix || ''}
                 onChange={(event) => updateMetric(metricIndex, { ...metric, prefix: event.target.value })}
@@ -529,6 +466,7 @@ function ProjectCard({
                 aria-label="Phrase"
                 className={`${fieldClass} md:col-span-4`}
               />
+            </div>
             </div>
           ))}
         </div>

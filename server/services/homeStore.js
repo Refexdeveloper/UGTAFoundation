@@ -261,7 +261,7 @@ async function saveHero(body) {
     await row.update(
       {
         eyebrow: text(body.eyebrow, 200),
-        title: required(body.title, 200, 'Title'),
+        title: text(body.title, 200),
         subtitle: text(body.subtitle, 300),
         description: text(body.description, 2000),
         primary_cta_label: required(body.primaryCtaLabel, 80, 'Primary button label'),
@@ -290,7 +290,7 @@ async function saveAbout(body) {
   const row = await HomeAbout.findOne();
   await row.update({
     eyebrow: text(body.eyebrow, 120),
-    heading: required(body.heading, 300, 'Heading'),
+    heading: text(body.heading, 300),
     body: required(body.body, 4000, 'Body'),
     supporting: text(body.supporting, 1000),
     cta_label: required(body.ctaLabel, 80, 'Button label'),
@@ -312,7 +312,7 @@ async function saveImpact(body) {
     await row.update(
       {
         eyebrow: text(body.eyebrow, 120),
-        heading: required(body.heading, 300, 'Heading'),
+        heading: text(body.heading, 300),
         link_label: required(body.linkLabel, 120, 'Link label'),
         link_href: linkValue(body.linkHref),
       },
@@ -344,7 +344,7 @@ async function saveProgrammes(body) {
     await row.update(
       {
         eyebrow: text(body.eyebrow, 120),
-        heading: required(body.heading, 200, 'Heading'),
+        heading: text(body.heading, 200),
         description: text(body.description, 2000),
       },
       { transaction }
@@ -354,7 +354,7 @@ async function saveProgrammes(body) {
       cards,
       (card) => ({
         slug: text(card.slug, 80).toLowerCase().replace(/[^a-z0-9-]/g, '') || 'programme',
-        title: required(card.title, 160, 'Card title'),
+        title: text(card.title, 160),
         summary: text(card.summary, 2000),
         image_url: imageValue(card.imageUrl),
         object_position: positionValue(card.objectPosition),
@@ -378,7 +378,7 @@ async function saveSupport(body) {
     await row.update(
       {
         eyebrow: text(body.eyebrow, 120),
-        heading: required(body.heading, 200, 'Heading'),
+        heading: text(body.heading, 200),
         cta_label: required(body.ctaLabel, 80, 'Button label'),
         cta_link: linkValue(body.ctaLink),
       },
@@ -388,7 +388,7 @@ async function saveSupport(body) {
       HomeSupportCard,
       cards,
       (card) => ({
-        title: required(card.title, 200, 'Card title'),
+        title: text(card.title, 200),
         copy: text(card.copy, 1000),
         link: linkValue(card.link),
         image_url: imageValue(card.imageUrl),
@@ -416,7 +416,7 @@ function sdgPayload(items) {
     }
     return {
       id,
-      title: required(item.title, 120, 'SDG title'),
+      title: text(item.title, 120),
       note: text(item.note, 400),
     };
   });
@@ -425,7 +425,7 @@ function sdgPayload(items) {
 async function saveSdgs(body) {
   const row = await ensureSdg();
   await row.update({
-    heading: required(body.heading, 200, 'Heading'),
+    heading: text(body.heading, 200),
     items: JSON.stringify(sdgPayload(body.items)),
   });
   return readHome();
@@ -435,7 +435,7 @@ async function saveCta(body) {
   await ensureHome();
   const row = await HomeCta.findOne();
   await row.update({
-    heading: required(body.heading, 300, 'Heading'),
+    heading: text(body.heading, 300),
     body: text(body.body, 2000),
     primary_label: required(body.primaryLabel, 80, 'Primary button label'),
     primary_link: linkValue(body.primaryLink),

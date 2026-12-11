@@ -24,7 +24,9 @@ export default function Footer() {
 
           {footer.columns.map((column, columnIndex) => (
             <div key={column.id || column.title}>
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider">{column.title}</h3>
+              {column.title ? (
+                <h3 className="mb-4 text-sm font-bold uppercase tracking-wider">{column.title}</h3>
+              ) : null}
               <ul className="space-y-2 text-sm text-white/75">
                 {column.links.map((link) => (
                   <li key={link.id || `${column.title}-${link.href}`}>

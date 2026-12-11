@@ -101,7 +101,7 @@ export default function AboutPage() {
       <section className="bg-white py-12 md:py-14">
         <div className="container-ugta">
           <div className="mx-auto max-w-3xl text-center">
-            <h2 className="eyebrow">{about.story.eyebrow}</h2>
+            {about.story.eyebrow ? <h2 className="eyebrow">{about.story.eyebrow}</h2> : null}
             <div className="mt-5 space-y-3 text-justify">
               {paragraphs.map((paragraph) => (
                 <p key={paragraph} className="text-justify text-sm leading-relaxed text-ink-muted md:text-base">
@@ -116,11 +116,11 @@ export default function AboutPage() {
       <section className="section-pad bg-brand-soft">
         <div className="container-ugta grid gap-10 md:grid-cols-2">
           <div>
-            <p className="eyebrow mb-3">{about.vision.eyebrow}</p>
+            {about.vision.eyebrow ? <p className="eyebrow mb-3">{about.vision.eyebrow}</p> : null}
             <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">{about.vision.body}</p>
           </div>
           <div>
-            <p className="eyebrow mb-3">{about.mission.eyebrow}</p>
+            {about.mission.eyebrow ? <p className="eyebrow mb-3">{about.mission.eyebrow}</p> : null}
             <ul className="mt-4 space-y-3">
               {about.mission.items.map((item) => (
                 <li key={item} className="flex gap-3 text-ink-muted">
@@ -136,8 +136,8 @@ export default function AboutPage() {
       <section id="values" className="section-pad scroll-mt-24 bg-white">
         <div className="container-ugta">
           <div className="mx-auto mb-10 max-w-2xl text-center">
-            <p className="eyebrow mb-3">{about.values.eyebrow}</p>
-            <h2 className="heading-display">{about.values.heading}</h2>
+            {about.values.eyebrow ? <p className="eyebrow mb-3">{about.values.eyebrow}</p> : null}
+            {about.values.heading ? <h2 className="heading-display">{about.values.heading}</h2> : null}
           </div>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
             {about.values.items.map((value, index) => (
@@ -151,7 +151,7 @@ export default function AboutPage() {
         <div className="container-ugta grid gap-8 md:grid-cols-3">
           {about.details.map((detail) => (
             <div key={detail.label}>
-              <p className="eyebrow mb-2">{detail.label}</p>
+              {detail.label ? <p className="eyebrow mb-2">{detail.label}</p> : null}
               <p className="text-ink-muted">{detail.value}</p>
             </div>
           ))}

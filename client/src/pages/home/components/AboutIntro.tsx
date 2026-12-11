@@ -13,7 +13,9 @@ export default function AboutIntro() {
     <section className="bg-white py-12 md:py-14">
       <div className="container-ugta">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="eyebrow">{about.eyebrow || about.heading}</h2>
+          {about.eyebrow || about.heading ? (
+            <h2 className="eyebrow">{about.eyebrow || about.heading}</h2>
+          ) : null}
           <div className="mt-5 space-y-3 text-justify">
             {paragraphs.map((paragraph) => (
               <p key={paragraph} className="text-justify text-sm leading-relaxed text-ink-muted md:text-base">

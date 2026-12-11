@@ -21,8 +21,8 @@ export default function ImpactPage() {
       <section className="section-pad bg-white">
         <div className="container-ugta">
           <div className="mx-auto mb-12 max-w-3xl text-center">
-            <p className="eyebrow mb-3">{glance.eyebrow}</p>
-            <h2 className="heading-display">{glance.heading}</h2>
+            {glance.eyebrow ? <p className="eyebrow mb-3">{glance.eyebrow}</p> : null}
+            {glance.heading ? <h2 className="heading-display">{glance.heading}</h2> : null}
             <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">{glance.body}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -53,8 +53,8 @@ export default function ImpactPage() {
       <section className="section-pad bg-surface">
         <div className="container-ugta">
           <div className="mx-auto mb-10 max-w-2xl text-center">
-            <p className="eyebrow mb-3">{sdgs.eyebrow}</p>
-            <h2 className="heading-display">{sdgs.heading}</h2>
+            {sdgs.eyebrow ? <p className="eyebrow mb-3">{sdgs.eyebrow}</p> : null}
+            {sdgs.heading ? <h2 className="heading-display">{sdgs.heading}</h2> : null}
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {sdgs.items.map((goal) => (
@@ -62,7 +62,8 @@ export default function ImpactPage() {
                 <SdgIcon id={goal.id} title={goal.title} className="h-20 w-20 shrink-0" />
                 <div>
                   <h3 className="font-semibold text-ink">
-                    SDG {goal.id} · {goal.title}
+                    SDG {goal.id}
+                    {goal.title ? ` · ${goal.title}` : ''}
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-ink-muted">{goal.note}</p>
                 </div>

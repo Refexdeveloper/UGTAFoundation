@@ -11,7 +11,7 @@ module.exports = {
     heading: 'Join us in building a more sustainable future',
     body: 'UGTA, the philanthropic initiative of Refex Group, works across sustainability and climate resilience, education, and healthcare. A contribution supports that work in communities that need it most.',
     points: [
-      'Secure payment gateway (coming soon)',
+      'Share your contribution details and our team will confirm the payment',
       'Donation acknowledgement and receipts',
       'Applicable tax-benefit information under 80G, subject to statutory eligibility',
     ],
@@ -26,7 +26,7 @@ module.exports = {
   },
   support: {
     heading: 'Where your support goes',
-    button_label: 'Donate Now — Coming Soon',
+    button_label: 'Submit',
     items: [
       {
         icon: 'ri-leaf-line',

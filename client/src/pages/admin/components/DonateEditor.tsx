@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { donateApi } from '../../../services/api';
 import { defaultDonatePage, type DonatePageContent } from '../../../data/donateContent';
 import ImageField from './ImageField';
+import OrderControls, { moveTo } from './OrderControls';
 
 type Tab = 'hero' | 'intro' | 'direct' | 'support';
 
@@ -170,6 +171,15 @@ export default function DonateEditor({
             </button>
             {page.intro.points.map((point, index) => (
               <div key={`point-${index}`} className="space-y-2 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={page.intro.points.length}
+                    onMove={(to) =>
+                      setPage({ ...page, intro: { ...page.intro, points: moveTo(page.intro.points, index, to) } })
+                    }
+                  />
+                </div>
                 <Field
                   label={`Point ${index + 1}`}
                   multiline
@@ -241,11 +251,11 @@ export default function DonateEditor({
               onChange={(heading) => setPage({ ...page, support: { ...page.support, heading } })}
             />
             <Field
-              label="Button label"
+              label="Submit button label"
               value={page.support.buttonLabel}
               onChange={(buttonLabel) => setPage({ ...page, support: { ...page.support, buttonLabel } })}
             />
-            <p className="text-xs text-ink-muted">The button stays unavailable until a payment gateway is connected.</p>
+            <p className="text-xs text-ink-muted">This label is used on the donation form. Payment is confirmed with the donor after the form is submitted.</p>
             <button
               type="button"
               className="text-sm font-semibold text-brand-dark"
@@ -265,6 +275,18 @@ export default function DonateEditor({
               const known = icons.some(([icon]) => icon === item.icon);
               return (
                 <div key={`support-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                  <div className="flex justify-end">
+                    <OrderControls
+                      index={index}
+                      total={page.support.items.length}
+                      onMove={(to) =>
+                        setPage({
+                          ...page,
+                          support: { ...page.support, items: moveTo(page.support.items, index, to) },
+                        })
+                      }
+                    />
+                  </div>
                   <label className="block">
                     <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink-muted">Icon</span>
                     <select

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { homeApi } from '../../../services/api';
 import { defaultHome, type HomeContent } from '../../../data/homeContent';
 import ImageField from './ImageField';
+import OrderControls, { moveTo } from './OrderControls';
 
 type Tab = 'hero' | 'about' | 'programmes' | 'impact' | 'sdgs' | 'support' | 'cta';
 
@@ -150,24 +151,6 @@ export default function HomeEditor({
         <div className="mt-8">
         {tab === 'hero' && (
           <div className="space-y-4">
-            <Field
-              label="Title"
-              value={home.hero.title}
-              onChange={(title) => setHome({ ...home, hero: { ...home.hero, title } })}
-            />
-            <Field
-              label="Subtitle"
-              value={home.hero.subtitle}
-              onChange={(subtitle) => setHome({ ...home, hero: { ...home.hero, subtitle } })}
-            />
-            <Field
-              label="Description"
-              multiline
-              value={home.hero.description}
-              onChange={(description) =>
-                setHome({ ...home, hero: { ...home.hero, description } })
-              }
-            />
             <div className="grid gap-4 md:grid-cols-2">
               <Field
                 label="Primary button"
@@ -219,6 +202,18 @@ export default function HomeEditor({
               </div>
               {home.hero.images.map((image, index) => (
                 <div key={image.id || `new-${index}`} className="rounded-lg bg-surface p-4">
+                  <div className="mb-3 flex justify-end">
+                    <OrderControls
+                      index={index}
+                      total={home.hero.images.length}
+                      onMove={(to) =>
+                        setHome({
+                          ...home,
+                          hero: { ...home.hero, images: moveTo(home.hero.images, index, to) },
+                        })
+                      }
+                    />
+                  </div>
                   <ImageField
                     label={`Image ${index + 1}`}
                     value={image.imageUrl}
@@ -293,7 +288,20 @@ export default function HomeEditor({
               </button>
             </div>
             {home.impact.stats.map((stat, index) => (
-              <div key={stat.id || `stat-${index}`} className="grid gap-3 rounded-lg bg-surface p-3 md:grid-cols-[160px_1fr_auto]">
+              <div key={stat.id || `stat-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={home.impact.stats.length}
+                    onMove={(to) =>
+                      setHome({
+                        ...home,
+                        impact: { ...home.impact, stats: moveTo(home.impact.stats, index, to) },
+                      })
+                    }
+                  />
+                </div>
+                <div className="grid gap-3 md:grid-cols-[160px_1fr_auto]">
                 <Field
                   label="Value"
                   value={stat.value}
@@ -329,6 +337,7 @@ export default function HomeEditor({
                 >
                   Remove
                 </button>
+                </div>
               </div>
             ))}
           </div>
@@ -359,6 +368,18 @@ export default function HomeEditor({
             </button>
             {home.programmes.cards.map((card, index) => (
               <div key={card.id || `card-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={home.programmes.cards.length}
+                    onMove={(to) =>
+                      setHome({
+                        ...home,
+                        programmes: { ...home.programmes, cards: moveTo(home.programmes.cards, index, to) },
+                      })
+                    }
+                  />
+                </div>
                 <div className="grid gap-3 md:grid-cols-2">
                   <Field
                     label="Title"
@@ -460,6 +481,18 @@ export default function HomeEditor({
             </button>
             {home.support.cards.map((card, index) => (
               <div key={card.id || `support-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={home.support.cards.length}
+                    onMove={(to) =>
+                      setHome({
+                        ...home,
+                        support: { ...home.support, cards: moveTo(home.support.cards, index, to) },
+                      })
+                    }
+                  />
+                </div>
                 <Field
                   label="Title"
                   value={card.title}
@@ -558,6 +591,15 @@ export default function HomeEditor({
             </button>
             {home.sdgs.items.map((item, index) => (
               <div key={`${item.id}-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={home.sdgs.items.length}
+                    onMove={(to) =>
+                      setHome({ ...home, sdgs: { ...home.sdgs, items: moveTo(home.sdgs.items, index, to) } })
+                    }
+                  />
+                </div>
                 <label className="block">
                   <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink-muted">
                     Goal number

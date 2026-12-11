@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { impactPageApi } from '../../../services/api';
 import { defaultImpactPage, type ImpactPageContent } from '../../../data/impactContent';
 import ImageField from './ImageField';
+import OrderControls, { moveTo } from './OrderControls';
 
 type Tab = 'hero' | 'glance' | 'figures' | 'sdgs';
 
@@ -203,6 +204,13 @@ export default function ImpactEditor({
               const known = icons.some(([icon]) => icon === figure.icon);
               return (
                 <div key={`figure-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                  <div className="flex justify-end">
+                    <OrderControls
+                      index={index}
+                      total={page.figures.length}
+                      onMove={(to) => setPage({ ...page, figures: moveTo(page.figures, index, to) })}
+                    />
+                  </div>
                   <label className="block">
                     <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink-muted">Icon</span>
                     <select
@@ -318,6 +326,15 @@ export default function ImpactEditor({
             </button>
             {page.sdgs.items.map((item, index) => (
               <div key={`${item.id}-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={page.sdgs.items.length}
+                    onMove={(to) =>
+                      setPage({ ...page, sdgs: { ...page.sdgs, items: moveTo(page.sdgs.items, index, to) } })
+                    }
+                  />
+                </div>
                 <label className="block">
                   <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink-muted">
                     Goal number

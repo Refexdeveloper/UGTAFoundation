@@ -57,29 +57,7 @@ export default function HeroSection() {
           />
         );
       })}
-      <div className="absolute inset-0 bg-gradient-to-r from-brand-dark/92 via-brand-dark/70 to-brand-dark/25" />
-      <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/50 via-transparent to-transparent" />
-
-      <div className="container-ugta relative z-10 flex min-h-[88vh] flex-col justify-end pb-16 md:min-h-[92vh] md:pb-20">
-        <h1
-          className="hero-fade max-w-3xl font-display text-4xl font-semibold leading-tight text-white sm:text-5xl md:text-6xl lg:text-[4.25rem]"
-          style={{ animationDelay: '0.15s' }}
-        >
-          {hero.title}
-        </h1>
-        <p
-          className="hero-fade mt-2 max-w-xl text-xl font-medium leading-snug text-white/95 md:text-2xl"
-          style={{ animationDelay: '0.4s' }}
-        >
-          {hero.subtitle}
-        </p>
-        <p
-          className="hero-fade mt-1.5 max-w-lg text-base leading-snug text-white/80 md:text-lg"
-          style={{ animationDelay: '0.65s' }}
-        >
-          {hero.description}
-        </p>
-      </div>
+      <h1 className="sr-only">UGTA Foundation</h1>
 
       {slides.length > 1 && (
         <div

@@ -53,7 +53,7 @@ export default function HeaderEditor({
     <div className="rounded-xl bg-white px-8 py-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <h2 className="text-[22px] font-bold tracking-tight">Header</h2>
       <p className="mt-1 text-sm text-[#667085]">
-        This logo appears in the website header, on the loading screen, and in this CMS sidebar.
+        This logo appears in the website header, the browser tab, the loading screen, and this CMS sidebar.
       </p>
       <div className="mt-8 max-w-xl">
         <ImageField

@@ -95,7 +95,7 @@ function sdgPayload(items) {
     if (!Number.isInteger(id) || id < 1 || id > 17) fail('Each SDG needs a number from 1 to 17');
     return {
       id,
-      title: required(item.title, 120, 'SDG title'),
+      title: text(item.title, 120),
       note: text(item.note, 400),
     };
   });
@@ -157,7 +157,7 @@ async function saveHero(body) {
   const row = await ensureImpact();
   await row.update({
     hero: {
-      title: required(body.title, 200, 'Title'),
+      title: text(body.title, 200),
       subtitle: text(body.subtitle, 400),
       image_url: imageValue(body.imageUrl),
       object_position: positionValue(body.objectPosition),
@@ -170,8 +170,8 @@ async function saveGlance(body) {
   const row = await ensureImpact();
   await row.update({
     glance: {
-      eyebrow: required(body.eyebrow, 120, 'Eyebrow'),
-      heading: required(body.heading, 200, 'Heading'),
+      eyebrow: text(body.eyebrow, 120),
+      heading: text(body.heading, 200),
       body: required(body.body, 4000, 'Text'),
       cta_label: required(body.ctaLabel, 80, 'Button label'),
       cta_link: linkValue(body.ctaLink),
@@ -190,8 +190,8 @@ async function saveSdgs(body) {
   const row = await ensureImpact();
   await row.update({
     sdgs: {
-      eyebrow: required(body.eyebrow, 120, 'Eyebrow'),
-      heading: required(body.heading, 200, 'Heading'),
+      eyebrow: text(body.eyebrow, 120),
+      heading: text(body.heading, 200),
       items: sdgPayload(body.items),
     },
   });

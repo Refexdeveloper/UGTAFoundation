@@ -54,7 +54,7 @@ function documentPayload(items) {
   const list = Array.isArray(items) ? items : [];
   if (!list.length || list.length > 40) fail('Add between 1 and 40 reports');
   return list.map((item) => ({
-    title: required(item.title, 200, 'Report title'),
+    title: text(item.title, 200),
     status: required(item.status, 80, 'Status'),
   }));
 }
@@ -100,7 +100,7 @@ async function saveHero(body) {
   const row = await ensureReports();
   await row.update({
     hero: {
-      title: required(body.title, 200, 'Title'),
+      title: text(body.title, 200),
       subtitle: text(body.subtitle, 400),
       image_url: imageValue(body.imageUrl),
       object_position: positionValue(body.objectPosition),
@@ -113,8 +113,8 @@ async function saveIntro(body) {
   const row = await ensureReports();
   await row.update({
     intro: {
-      eyebrow: required(body.eyebrow, 120, 'Eyebrow'),
-      heading: required(body.heading, 200, 'Heading'),
+      eyebrow: text(body.eyebrow, 120),
+      heading: text(body.heading, 200),
       body: text(body.body, 2000),
     },
   });

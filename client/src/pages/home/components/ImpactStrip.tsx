@@ -29,12 +29,18 @@ export default function ImpactStrip() {
       />
       <div className="container-ugta relative z-10">
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="eyebrow text-brand-dark">{impact.eyebrow || 'Our impact'}</p>
-            <h2 className="mt-2 font-display text-[1.125rem] font-semibold text-ink md:text-[1.35rem]">
-              {impact.heading}
-            </h2>
-          </div>
+          {impact.eyebrow || impact.heading ? (
+            <div>
+              {impact.eyebrow ? <p className="eyebrow text-brand-dark">{impact.eyebrow}</p> : null}
+              {impact.heading ? (
+                <h2 className="mt-2 font-display text-[1.125rem] font-semibold text-ink md:text-[1.35rem]">
+                  {impact.heading}
+                </h2>
+              ) : null}
+            </div>
+          ) : (
+            <div />
+          )}
           <Link
             to={impact.linkHref || '/impact'}
             className="text-sm font-bold uppercase tracking-wide text-ink hover:text-brand-dark"

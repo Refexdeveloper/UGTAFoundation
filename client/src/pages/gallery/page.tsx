@@ -2,10 +2,17 @@ import { useEffect, useState } from 'react';
 import Layout from '../../components/layout/Layout';
 import PageHero from '../../components/common/PageHero';
 import { galleryApi } from '../../services/api';
-import type { GalleryCard } from '../../data/gallery';
+import { galleryAreas, type GalleryArea, type GalleryCard } from '../../data/gallery';
 import { galleryStories } from '../../data/work';
 
+function storyArea(title: string): GalleryArea {
+  if (title === 'Ekal Vidyalaya') return 'education';
+  if (title === 'Madras Seva Sadan') return 'healthcare';
+  return 'sustainability';
+}
+
 const fallback: GalleryCard[] = galleryStories.map((story) => ({
+  area: storyArea(story.title),
   title: story.title,
   caption: story.caption,
   images: [{ imageUrl: story.image, altText: story.title }],
@@ -58,7 +65,7 @@ function GalleryLightbox({
         <i className="ri-close-line" />
       </button>
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-5 pb-5 pt-16 text-white">
-        <p className="font-display text-xl font-semibold">{card.title}</p>
+        {card.title ? <p className="font-display text-xl font-semibold">{card.title}</p> : null}
         {card.caption && <p className="mt-1 text-sm text-white/80">{card.caption}</p>}
         {count > 1 && (
           <div className="mt-4 flex items-center gap-3 overflow-x-auto">
@@ -107,6 +114,7 @@ function GalleryLightbox({
 
 export default function GalleryPage() {
   const [cards, setCards] = useState<GalleryCard[]>(fallback);
+  const [tab, setTab] = useState<GalleryArea>('sustainability');
   const [active, setActive] = useState<number | null>(null);
 
   useEffect(() => {
@@ -122,7 +130,8 @@ export default function GalleryPage() {
     };
   }, []);
 
-  const openCard = active === null ? null : cards[active];
+  const visible = cards.filter((card) => card.area === tab && card.images.length);
+  const openCard = active === null ? null : visible[active];
 
   return (
     <Layout>
@@ -134,8 +143,31 @@ export default function GalleryPage() {
 
       <section className="section-pad bg-white">
         <div className="container-ugta">
+          <div className="mb-10 flex flex-wrap justify-center gap-3" role="tablist" aria-label="Galleries">
+            {galleryAreas.map((area) => {
+              const selected = tab === area.id;
+              return (
+                <button
+                  key={area.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => {
+                    setTab(area.id);
+                    setActive(null);
+                  }}
+                  className={`rounded-md px-5 py-2.5 text-sm font-bold uppercase tracking-wide ${
+                    selected ? 'bg-brand text-ink' : 'bg-surface text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {area.label}
+                </button>
+              );
+            })}
+          </div>
+          {visible.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {cards.map((card, index) => {
+            {visible.map((card, index) => {
               const cover = card.images[0];
               return (
                 <button
@@ -154,12 +186,15 @@ export default function GalleryPage() {
                       {card.images.length} {card.images.length === 1 ? 'photo' : 'photos'}
                     </span>
                   </div>
-                  <h3 className="mt-4 font-display text-xl font-semibold text-ink">{card.title}</h3>
+                  {card.title ? <h3 className="mt-4 font-display text-xl font-semibold text-ink">{card.title}</h3> : null}
                   {card.caption && <p className="mt-1 text-sm text-ink-muted">{card.caption}</p>}
                 </button>
               );
             })}
           </div>
+          ) : (
+            <p className="text-center text-ink-muted">No photographs in this gallery yet.</p>
+          )}
         </div>
       </section>
 

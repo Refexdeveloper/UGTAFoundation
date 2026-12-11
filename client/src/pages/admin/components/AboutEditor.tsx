@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { aboutApi } from '../../../services/api';
 import { defaultAbout, type AboutContent } from '../../../data/aboutContent';
 import ImageField from './ImageField';
+import OrderControls, { moveTo } from './OrderControls';
 
 type Tab = 'hero' | 'story' | 'vision' | 'mission' | 'values' | 'details';
 
@@ -190,6 +191,18 @@ export default function AboutEditor({
             </button>
             {about.mission.items.map((item, index) => (
               <div key={`mission-${index}`} className="space-y-2 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={about.mission.items.length}
+                    onMove={(to) =>
+                      setAbout({
+                        ...about,
+                        mission: { ...about.mission, items: moveTo(about.mission.items, index, to) },
+                      })
+                    }
+                  />
+                </div>
                 <Field
                   label={`Point ${index + 1}`}
                   multiline
@@ -244,6 +257,16 @@ export default function AboutEditor({
             </button>
             {about.values.items.map((item, index) => (
               <div key={`value-${index}`} className="flex items-end gap-3">
+                <OrderControls
+                  index={index}
+                  total={about.values.items.length}
+                  onMove={(to) =>
+                    setAbout({
+                      ...about,
+                      values: { ...about.values, items: moveTo(about.values.items, index, to) },
+                    })
+                  }
+                />
                 <div className="min-w-0 flex-1">
                   <Field
                     label={`Value ${index + 1}`}
@@ -287,6 +310,13 @@ export default function AboutEditor({
             </button>
             {about.details.map((item, index) => (
               <div key={`detail-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={about.details.length}
+                    onMove={(to) => setAbout({ ...about, details: moveTo(about.details, index, to) })}
+                  />
+                </div>
                 <Field
                   label="Label"
                   value={item.label}

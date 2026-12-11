@@ -18,8 +18,8 @@ export default function ReportsPage() {
       <section className="section-pad bg-white">
         <div className="container-ugta">
           <div className="mx-auto mb-10 max-w-2xl text-center">
-            <p className="eyebrow mb-3">{intro.eyebrow}</p>
-            <h2 className="heading-display">{intro.heading}</h2>
+            {intro.eyebrow ? <p className="eyebrow mb-3">{intro.eyebrow}</p> : null}
+            {intro.heading ? <h2 className="heading-display">{intro.heading}</h2> : null}
             <p className="mt-4 text-sm leading-relaxed text-ink-muted">{intro.body}</p>
           </div>
 
@@ -31,7 +31,7 @@ export default function ReportsPage() {
               >
                 <div className="flex items-center gap-3">
                   <i className="ri-file-text-line text-2xl text-brand-dark" />
-                  <span className="font-medium text-ink">{report.title}</span>
+                  {report.title ? <span className="font-medium text-ink">{report.title}</span> : null}
                 </div>
                 <span className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
                   {report.status}

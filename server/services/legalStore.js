@@ -102,7 +102,7 @@ async function saveHero(slug, body) {
   const row = await ensureLegal(key);
   await row.update({
     hero: {
-      title: required(body.title, 200, 'Title'),
+      title: text(body.title, 200),
       subtitle: text(body.subtitle, 400),
       image_url: imageValue(body.imageUrl),
       object_position: positionValue(body.objectPosition),

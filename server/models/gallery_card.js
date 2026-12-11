@@ -18,6 +18,7 @@ module.exports = (sequelize, DataTypes) => {
       id: { type: DataTypes.INTEGER.UNSIGNED, autoIncrement: true, primaryKey: true },
       title: { type: DataTypes.STRING(200), allowNull: false },
       caption: { type: DataTypes.STRING(400), allowNull: false, defaultValue: '' },
+      area: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'sustainability' },
       sort_order: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
     },
     {

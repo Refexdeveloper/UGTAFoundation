@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { reportsApi } from '../../../services/api';
 import { defaultReportPage, type ReportPageContent } from '../../../data/reportContent';
 import ImageField from './ImageField';
+import OrderControls, { moveTo } from './OrderControls';
 
 type Tab = 'hero' | 'intro' | 'documents';
 
@@ -161,6 +162,13 @@ export default function ReportsEditor({
             </button>
             {page.documents.map((document, index) => (
               <div key={`report-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={page.documents.length}
+                    onMove={(to) => setPage({ ...page, documents: moveTo(page.documents, index, to) })}
+                  />
+                </div>
                 <Field
                   label="Title"
                   value={document.title}

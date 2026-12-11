@@ -119,6 +119,31 @@ function rememberLogo(logoUrl: string) {
   }
 }
 
+function applyTabIcon(logoUrl: string) {
+  const existing = document.querySelector('link[rel="icon"]');
+  const link = document.createElement('link');
+  link.rel = 'icon';
+  if (!logoUrl) {
+    link.type = 'image/svg+xml';
+    link.href = '/favicon.svg';
+  } else {
+    const ext = logoUrl.split('?')[0].split('.').pop()?.toLowerCase() || '';
+    const types: Record<string, string> = {
+      svg: 'image/svg+xml',
+      png: 'image/png',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      webp: 'image/webp',
+      ico: 'image/x-icon',
+      gif: 'image/gif',
+    };
+    if (types[ext]) link.type = types[ext];
+    link.href = logoUrl;
+  }
+  if (existing) existing.replaceWith(link);
+  else document.head.appendChild(link);
+}
+
 function preloadImage(url: string) {
   return new Promise<void>((resolve) => {
     const image = new Image();
@@ -145,6 +170,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     header: { logoUrl: cachedLogo() },
   }));
   const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    applyTabIcon(data.header.logoUrl);
+  }, [data.header.logoUrl]);
 
   useEffect(() => {
     let cancelled = false;

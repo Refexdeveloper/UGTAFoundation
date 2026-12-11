@@ -125,7 +125,7 @@ async function saveHero(body) {
   const row = await ensureAbout();
   await row.update({
     hero: {
-      title: required(body.title, 200, 'Title'),
+      title: text(body.title, 200),
       subtitle: text(body.subtitle, 300),
       image_url: imageValue(body.imageUrl),
       object_position: positionValue(body.objectPosition),
@@ -138,7 +138,7 @@ async function saveStory(body) {
   const row = await ensureAbout();
   await row.update({
     story: {
-      eyebrow: required(body.eyebrow, 120, 'Title'),
+      eyebrow: text(body.eyebrow, 120),
       body: required(body.body, 6000, 'Body'),
     },
   });
@@ -149,7 +149,7 @@ async function saveVision(body) {
   const row = await ensureAbout();
   await row.update({
     vision: {
-      eyebrow: required(body.eyebrow, 120, 'Title'),
+      eyebrow: text(body.eyebrow, 120),
       body: required(body.body, 2000, 'Vision'),
     },
   });
@@ -160,7 +160,7 @@ async function saveMission(body) {
   const row = await ensureAbout();
   await row.update({
     mission: {
-      eyebrow: required(body.eyebrow, 120, 'Title'),
+      eyebrow: text(body.eyebrow, 120),
       items: lines(body.items, 12, 'mission points'),
     },
   });
@@ -171,8 +171,8 @@ async function saveValues(body) {
   const row = await ensureAbout();
   await row.update({
     values: {
-      eyebrow: required(body.eyebrow, 120, 'Eyebrow'),
-      heading: required(body.heading, 120, 'Heading'),
+      eyebrow: text(body.eyebrow, 120),
+      heading: text(body.heading, 120),
       items: lines(body.items, 12, 'values'),
     },
   });

@@ -6,6 +6,7 @@ import {
   type LegalPageContent,
 } from '../../../data/legalContent';
 import ImageField from './ImageField';
+import OrderControls, { moveTo } from './OrderControls';
 
 type Tab = 'hero' | 'body';
 
@@ -156,6 +157,13 @@ export default function LegalEditor({
             </button>
             {page.paragraphs.map((paragraph, index) => (
               <div key={`paragraph-${index}`} className="space-y-2 rounded-lg bg-surface p-3">
+                <div className="flex justify-end">
+                  <OrderControls
+                    index={index}
+                    total={page.paragraphs.length}
+                    onMove={(to) => setPage({ ...page, paragraphs: moveTo(page.paragraphs, index, to) })}
+                  />
+                </div>
                 <Field
                   label={`Paragraph ${index + 1}`}
                   multiline

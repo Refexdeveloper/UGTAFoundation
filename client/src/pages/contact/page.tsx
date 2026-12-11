@@ -75,8 +75,10 @@ export default function ContactPage() {
       <section className="section-pad bg-white">
         <div className="container-ugta grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="eyebrow mb-3">{details.eyebrow}</p>
-            <h2 className="heading-display text-[1.125rem] md:text-[1.35rem]">{details.heading}</h2>
+            {details.eyebrow ? <p className="eyebrow mb-3">{details.eyebrow}</p> : null}
+            {details.heading ? (
+              <h2 className="heading-display text-[1.125rem] md:text-[1.35rem]">{details.heading}</h2>
+            ) : null}
             <div className="mt-8 space-y-5 text-ink-muted">
               {details.items.map((item) => {
                 const icon =

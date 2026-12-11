@@ -1,18 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { footerApi } from '../../../services/api';
 import type { FooterColumn, FooterContent, FooterLink } from '../../../data/footer';
+import OrderControls, { moveTo } from './OrderControls';
 
 const fieldClass =
   'w-full rounded-lg border border-[#e4e7ec] bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-dark';
-
-function moveItem<T>(list: T[], index: number, direction: -1 | 1) {
-  const next = index + direction;
-  if (next < 0 || next >= list.length) return list;
-  const copy = list.slice();
-  const [item] = copy.splice(index, 1);
-  copy.splice(next, 0, item);
-  return copy;
-}
 
 function Field({
   label,
@@ -186,22 +178,11 @@ export default function FooterEditor({
                   Column {index + 1}
                 </h4>
                 <div className="flex items-center gap-3 text-sm font-semibold">
-                  <button
-                    type="button"
-                    disabled={index === 0}
-                    onClick={() => setFooter({ ...footer, columns: moveItem(footer.columns, index, -1) })}
-                    className="text-brand-dark disabled:opacity-30"
-                  >
-                    Up
-                  </button>
-                  <button
-                    type="button"
-                    disabled={index === footer.columns.length - 1}
-                    onClick={() => setFooter({ ...footer, columns: moveItem(footer.columns, index, 1) })}
-                    className="text-brand-dark disabled:opacity-30"
-                  >
-                    Down
-                  </button>
+                  <OrderControls
+                    index={index}
+                    total={footer.columns.length}
+                    onMove={(to) => setFooter({ ...footer, columns: moveTo(footer.columns, index, to) })}
+                  />
                   <button
                     type="button"
                     className="text-red-600"
@@ -228,6 +209,11 @@ export default function FooterEditor({
                   <LinkRow
                     key={link.id || `${index}-${linkIndex}`}
                     link={link}
+                    index={linkIndex}
+                    total={column.links.length}
+                    onMove={(to) =>
+                      updateColumn(index, { ...column, links: moveTo(column.links, linkIndex, to) })
+                    }
                     onChange={(next) =>
                       updateColumn(index, {
                         ...column,
@@ -260,10 +246,16 @@ export default function FooterEditor({
 
 function LinkRow({
   link,
+  index,
+  total,
+  onMove,
   onChange,
   onRemove,
 }: {
   link: FooterLink;
+  index: number;
+  total: number;
+  onMove: (to: number) => void;
   onChange: (link: FooterLink) => void;
   onRemove: () => void;
 }) {
@@ -283,9 +275,12 @@ function LinkRow({
         aria-label="Link URL"
         className={fieldClass}
       />
-      <button type="button" onClick={onRemove} className="text-sm font-semibold text-red-600">
-        Remove
-      </button>
+      <div className="flex items-center gap-3">
+        <OrderControls index={index} total={total} onMove={onMove} />
+        <button type="button" onClick={onRemove} className="text-sm font-semibold text-red-600">
+          Remove
+        </button>
+      </div>
     </div>
   );
 }
