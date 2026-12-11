@@ -202,12 +202,108 @@
   }
 }
 
+.rise-parent :is(h1, h2, h3, p, .scroll-rise) {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.programme-to-off-left,
+.programme-to-left,
+.programme-to-center,
+.programme-from-off-right,
+.programme-to-off-right,
+.programme-to-right,
+.programme-from-left-to-center,
+.programme-from-off-left {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: forwards;
+}
+
+.programme-to-off-left { animation-name: programme-to-off-left; }
+.programme-to-left { animation-name: programme-to-left; }
+.programme-to-center { animation-name: programme-to-center; }
+.programme-from-off-right { animation-name: programme-from-off-right; }
+.programme-to-off-right { animation-name: programme-to-off-right; }
+.programme-to-right { animation-name: programme-to-right; }
+.programme-from-left-to-center { animation-name: programme-from-left-to-center; }
+.programme-from-off-left { animation-name: programme-from-off-left; }
+
+@keyframes valueFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.value-icon {
+  animation: valueFloat 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .value-icon {
+    animation: none;
+  }
+}
+
+@keyframes programme-to-off-left {
+  from { left: 0; top: 11%; width: 24%; height: 78%; opacity: 1; z-index: 10; }
+  to { left: -28%; top: 11%; width: 24%; height: 78%; opacity: 0; z-index: 0; }
+}
+
+@keyframes programme-to-left {
+  from { left: 26%; top: 0; width: 48%; height: 100%; opacity: 1; z-index: 30; }
+  to { left: 0; top: 11%; width: 24%; height: 78%; opacity: 1; z-index: 10; }
+}
+
+@keyframes programme-to-center {
+  from { left: 76%; top: 11%; width: 24%; height: 78%; opacity: 1; z-index: 10; }
+  to { left: 26%; top: 0; width: 48%; height: 100%; opacity: 1; z-index: 30; }
+}
+
+@keyframes programme-from-off-right {
+  from { left: 104%; top: 11%; width: 24%; height: 78%; opacity: 0; z-index: 0; }
+  to { left: 76%; top: 11%; width: 24%; height: 78%; opacity: 1; z-index: 10; }
+}
+
+@keyframes programme-to-off-right {
+  from { left: 76%; top: 11%; width: 24%; height: 78%; opacity: 1; z-index: 10; }
+  to { left: 104%; top: 11%; width: 24%; height: 78%; opacity: 0; z-index: 0; }
+}
+
+@keyframes programme-to-right {
+  from { left: 26%; top: 0; width: 48%; height: 100%; opacity: 1; z-index: 30; }
+  to { left: 76%; top: 11%; width: 24%; height: 78%; opacity: 1; z-index: 10; }
+}
+
+@keyframes programme-from-left-to-center {
+  from { left: 0; top: 11%; width: 24%; height: 78%; opacity: 1; z-index: 10; }
+  to { left: 26%; top: 0; width: 48%; height: 100%; opacity: 1; z-index: 30; }
+}
+
+@keyframes programme-from-off-left {
+  from { left: -28%; top: 11%; width: 24%; height: 78%; opacity: 0; z-index: 0; }
+  to { left: 0; top: 11%; width: 24%; height: 78%; opacity: 1; z-index: 10; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-loader-ring,
   .page-loader-mark,
   .hero-zoom,
   .hero-enter-right,
-  .hero-fade {
+  .hero-fade,
+  .programme-to-off-left,
+  .programme-to-left,
+  .programme-to-center,
+  .programme-from-off-right,
+  .programme-to-off-right,
+  .programme-to-right,
+  .programme-from-left-to-center,
+  .programme-from-off-left {
     animation: none;
   }
 }

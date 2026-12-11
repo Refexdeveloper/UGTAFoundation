@@ -21,7 +21,8 @@ const initial: FormState = {
 };
 
 export default function ContactPage() {
-  const { foundation } = useSiteContent();
+  const { contactPage } = useSiteContent();
+  const { hero, details } = contactPage;
   const [form, setForm] = useState<FormState>(initial);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(
     'idle',
@@ -65,50 +66,41 @@ export default function ContactPage() {
   return (
     <Layout>
       <PageHero
-        title="Let's work together to create meaningful change"
-        subtitle="Partnerships with organisations, institutions, donors and individuals who share UGTA’s commitment to inclusive development."
-        image="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=80"
+        title={hero.title}
+        subtitle={hero.subtitle}
+        image={hero.imageUrl}
+        position={hero.objectPosition}
       />
 
       <section className="section-pad bg-white">
         <div className="container-ugta grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="eyebrow mb-3">Get in touch</p>
-            <h2 className="heading-display text-[1.125rem] md:text-[1.35rem]">
-              {foundation.legalName}
-            </h2>
+            <p className="eyebrow mb-3">{details.eyebrow}</p>
+            <h2 className="heading-display text-[1.125rem] md:text-[1.35rem]">{details.heading}</h2>
             <div className="mt-8 space-y-5 text-ink-muted">
-              <div className="flex gap-3">
-                <i className="ri-map-pin-line text-xl text-brand-dark" />
-                <div>
-                  <div className="font-semibold text-ink">Registered office</div>
-                  <p>{foundation.location}</p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <i className="ri-mail-line text-xl text-brand-dark" />
-                <div>
-                  <div className="font-semibold text-ink">Email</div>
-                  <a
-                    href={`mailto:${foundation.email}`}
-                    className="hover:text-brand-dark"
-                  >
-                    {foundation.email}
-                  </a>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <i className="ri-phone-line text-xl text-brand-dark" />
-                <div>
-                  <div className="font-semibold text-ink">Phone</div>
-                  <a
-                    href={`tel:${foundation.phone.replace(/\s/g, '')}`}
-                    className="hover:text-brand-dark"
-                  >
-                    {foundation.phone}
-                  </a>
-                </div>
-              </div>
+              {details.items.map((item) => {
+                const icon =
+                  item.kind === 'email' ? 'ri-mail-line' : item.kind === 'phone' ? 'ri-phone-line' : 'ri-map-pin-line';
+                return (
+                  <div key={`${item.kind}-${item.label}`} className="flex gap-3">
+                    <i className={`${icon} text-xl text-brand-dark`} />
+                    <div>
+                      <div className="font-semibold text-ink">{item.label}</div>
+                      {item.kind === 'email' ? (
+                        <a href={`mailto:${item.value}`} className="hover:text-brand-dark">
+                          {item.value}
+                        </a>
+                      ) : item.kind === 'phone' ? (
+                        <a href={`tel:${item.value.replace(/\s/g, '')}`} className="hover:text-brand-dark">
+                          {item.value}
+                        </a>
+                      ) : (
+                        <p>{item.value}</p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

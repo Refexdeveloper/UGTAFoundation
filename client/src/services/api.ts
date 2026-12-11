@@ -142,6 +142,156 @@ export const homeApi = {
   },
 };
 
+export const aboutApi = {
+  async getPublic() {
+    const res = await fetch(`${API_BASE}/api/about`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load about page');
+    return body.data as import('../data/aboutContent').AboutContent;
+  },
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/about`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load about page');
+    return body.data as import('../data/aboutContent').AboutContent;
+  },
+  async save(section: string, payload: unknown) {
+    const res = await fetch(`${API_BASE}/api/cms/about/${section}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save');
+    return body.data as import('../data/aboutContent').AboutContent;
+  },
+};
+
+export const impactPageApi = {
+  async getPublic() {
+    const res = await fetch(`${API_BASE}/api/impact`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load impact page');
+    return body.data as import('../data/impactContent').ImpactPageContent;
+  },
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/impact`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load impact page');
+    return body.data as import('../data/impactContent').ImpactPageContent;
+  },
+  async save(section: string, payload: unknown) {
+    const res = await fetch(`${API_BASE}/api/cms/impact/${section}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save');
+    return body.data as import('../data/impactContent').ImpactPageContent;
+  },
+};
+
+export const reportsApi = {
+  async getPublic() {
+    const res = await fetch(`${API_BASE}/api/reports`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load reports page');
+    return body.data as import('../data/reportContent').ReportPageContent;
+  },
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/reports`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load reports page');
+    return body.data as import('../data/reportContent').ReportPageContent;
+  },
+  async save(section: string, payload: unknown) {
+    const res = await fetch(`${API_BASE}/api/cms/reports/${section}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save');
+    return body.data as import('../data/reportContent').ReportPageContent;
+  },
+};
+
+export const contactPageApi = {
+  async getPublic() {
+    const res = await fetch(`${API_BASE}/api/contact-page`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load contact page');
+    return body.data as import('../data/contactContent').ContactPageContent;
+  },
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/contact`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load contact page');
+    return body.data as import('../data/contactContent').ContactPageContent;
+  },
+  async save(section: string, payload: unknown) {
+    const res = await fetch(`${API_BASE}/api/cms/contact/${section}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save');
+    return body.data as import('../data/contactContent').ContactPageContent;
+  },
+};
+
+export const donateApi = {
+  async getPublic() {
+    const res = await fetch(`${API_BASE}/api/donate`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load donate page');
+    return body.data as import('../data/donateContent').DonatePageContent;
+  },
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/donate`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load donate page');
+    return body.data as import('../data/donateContent').DonatePageContent;
+  },
+  async save(section: string, payload: unknown) {
+    const res = await fetch(`${API_BASE}/api/cms/donate/${section}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save');
+    return body.data as import('../data/donateContent').DonatePageContent;
+  },
+};
+
+export const legalApi = {
+  async getPublic(slug: 'privacy' | 'terms') {
+    const res = await fetch(`${API_BASE}/api/legal/${slug}`);
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load page');
+    return body.data as import('../data/legalContent').LegalPageContent;
+  },
+  async getAdmin(slug: 'privacy' | 'terms') {
+    const res = await fetch(`${API_BASE}/api/cms/legal/${slug}`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load page');
+    return body.data as import('../data/legalContent').LegalPageContent;
+  },
+  async save(slug: 'privacy' | 'terms', section: string, payload: unknown) {
+    const res = await fetch(`${API_BASE}/api/cms/legal/${slug}/${section}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save');
+    return body.data as import('../data/legalContent').LegalPageContent;
+  },
+};
+
 export const headerApi = {
   async getPublic() {
     const res = await fetch(`${API_BASE}/api/header`);

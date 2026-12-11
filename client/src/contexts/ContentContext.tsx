@@ -1,12 +1,13 @@
 import {
   createContext,
   useContext,
+  useCallback,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
-import { cmsApi, footerApi, headerApi, homeApi, programmesApi } from '../services/api';
+import { aboutApi, cmsApi, contactPageApi, donateApi, footerApi, headerApi, homeApi, impactPageApi, legalApi, programmesApi, reportsApi } from '../services/api';
 import {
   foundation as defaultFoundation,
   mission as defaultMission,
@@ -17,6 +18,12 @@ import {
   reportTypes as defaultReports,
 } from '../data/content';
 import { defaultHome, type HomeContent } from '../data/homeContent';
+import { defaultAbout, type AboutContent } from '../data/aboutContent';
+import { defaultImpactPage, type ImpactPageContent } from '../data/impactContent';
+import { defaultReportPage, type ReportPageContent } from '../data/reportContent';
+import { defaultContactPage, type ContactPageContent } from '../data/contactContent';
+import { defaultDonatePage, type DonatePageContent } from '../data/donateContent';
+import { defaultPrivacyPage, defaultTermsPage, type LegalPageContent } from '../data/legalContent';
 import { areas as defaultAreas, type WorkArea } from '../data/work';
 import { defaultFooter, type FooterContent } from '../data/footer';
 
@@ -37,6 +44,13 @@ type SiteData = {
   foundation: typeof defaultFoundation;
   header: { logoUrl: string };
   home: HomeContent;
+  about: AboutContent;
+  impactPage: ImpactPageContent;
+  reportPage: ReportPageContent;
+  contactPage: ContactPageContent;
+  donatePage: DonatePageContent;
+  privacyPage: LegalPageContent;
+  termsPage: LegalPageContent;
   home_hero: HomeHero;
   mission: string[];
   values: string[];
@@ -68,6 +82,13 @@ const defaults: SiteData = {
   foundation: defaultFoundation,
   header: { logoUrl: '' },
   home: defaultHome,
+  about: defaultAbout,
+  impactPage: defaultImpactPage,
+  reportPage: defaultReportPage,
+  contactPage: defaultContactPage,
+  donatePage: defaultDonatePage,
+  privacyPage: defaultPrivacyPage,
+  termsPage: defaultTermsPage,
   home_hero: heroFromHome(defaultHome),
   mission: defaultMission,
   values: defaultValues,
@@ -107,9 +128,16 @@ function preloadImage(url: string) {
   });
 }
 
-type SiteContext = SiteData & { ready: boolean };
+type SiteContext = SiteData & {
+  ready: boolean;
+  setHeaderLogo: (logoUrl: string) => void;
+};
 
-const ContentContext = createContext<SiteContext>({ ...defaults, ready: false });
+const ContentContext = createContext<SiteContext>({
+  ...defaults,
+  ready: false,
+  setHeaderLogo: () => {},
+});
 
 export function ContentProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<SiteData>(() => ({
@@ -123,11 +151,18 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     Promise.all([
       cmsApi.getPublicContent().catch(() => null),
       homeApi.getPublic().catch(() => null),
+      aboutApi.getPublic().catch(() => null),
+      impactPageApi.getPublic().catch(() => null),
+      reportsApi.getPublic().catch(() => null),
+      contactPageApi.getPublic().catch(() => null),
+      donateApi.getPublic().catch(() => null),
+      legalApi.getPublic('privacy').catch(() => null),
+      legalApi.getPublic('terms').catch(() => null),
       headerApi.getPublic().catch(() => null),
       programmesApi.getPublic().catch(() => null),
       footerApi.getPublic().catch(() => null),
     ])
-      .then(async ([payload, home, header, programmes, footer]) => {
+      .then(async ([payload, home, about, impactPage, reportPage, contactPage, donatePage, privacyPage, termsPage, header, programmes, footer]) => {
         const page = home || defaults.home;
         const logoUrl = header?.logoUrl || '';
         if (!cancelled && logoUrl) setData((current) => ({ ...current, header: { logoUrl } }));
@@ -138,8 +173,18 @@ export function ContentProvider({ children }: { children: ReactNode }) {
           foundation:
             (payload?.foundation as SiteData['foundation']) || defaults.foundation,
           header: { logoUrl },
-          home: page,
+          home: {
+            ...page,
+            sdgs: page.sdgs?.items?.length ? page.sdgs : defaultHome.sdgs,
+          },
           home_hero: heroFromHome(page),
+          about: about || defaults.about,
+          impactPage: impactPage || defaults.impactPage,
+          reportPage: reportPage?.documents?.length ? reportPage : defaults.reportPage,
+          contactPage: contactPage?.details?.items?.length ? contactPage : defaults.contactPage,
+          donatePage: donatePage?.support?.items?.length ? donatePage : defaults.donatePage,
+          privacyPage: privacyPage?.paragraphs?.length ? privacyPage : defaults.privacyPage,
+          termsPage: termsPage?.paragraphs?.length ? termsPage : defaults.termsPage,
           mission: (payload?.mission as string[]) || defaults.mission,
           values: (payload?.values as string[]) || defaults.values,
           impact: (payload?.impact as SiteData['impact']) || defaults.impact,
@@ -160,7 +205,12 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ ...data, ready }), [data, ready]);
+  const setHeaderLogo = useCallback((logoUrl: string) => {
+    rememberLogo(logoUrl);
+    setData((current) => ({ ...current, header: { logoUrl } }));
+  }, []);
+
+  const value = useMemo(() => ({ ...data, ready, setHeaderLogo }), [data, ready, setHeaderLogo]);
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
 }
 

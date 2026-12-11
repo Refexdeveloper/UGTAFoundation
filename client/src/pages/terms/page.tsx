@@ -3,32 +3,28 @@ import PageHero from '../../components/common/PageHero';
 import { useSiteContent } from '../../contexts/ContentContext';
 
 export default function TermsPage() {
-  const { foundation } = useSiteContent();
+  const { termsPage } = useSiteContent();
+  const { hero, paragraphs, closing } = termsPage;
+
   return (
     <Layout>
       <PageHero
-        title="Terms & Conditions"
-        subtitle="Terms governing use of the UGTA Foundation website."
-        image="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=2000&q=80"
+        title={hero.title}
+        subtitle={hero.subtitle}
+        image={hero.imageUrl}
+        position={hero.objectPosition}
       />
       <section className="section-pad bg-white">
         <div className="container-ugta max-w-3xl space-y-4 text-ink-muted">
+          {paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
           <p>
-            By using this website you agree to these terms. Content is provided
-            for general information about {foundation.legalName} and its
-            programmes.
-          </p>
-          <p>
-            Programme imagery and impact figures may be illustrative pending
-            final verification. External links are provided for convenience; we
-            are not responsible for third-party content.
-          </p>
-          <p>
-            These terms are governed by the laws of India. For queries, contact{' '}
-            <a className="text-brand-dark underline" href={`mailto:${foundation.email}`}>
-              {foundation.email}
+            {closing.before}{' '}
+            <a className="text-brand-dark underline" href={`mailto:${closing.email}`}>
+              {closing.email}
             </a>
-            .
+            {closing.after}
           </p>
         </div>
       </section>

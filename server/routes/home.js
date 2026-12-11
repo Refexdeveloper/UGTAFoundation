@@ -15,6 +15,7 @@ router.put('/cms/home/about', ...canEdit, home.saveAbout);
 router.put('/cms/home/impact', ...canEdit, home.saveImpact);
 router.put('/cms/home/programmes', ...canEdit, home.saveProgrammes);
 router.put('/cms/home/support', ...canEdit, home.saveSupport);
+router.put('/cms/home/sdgs', ...canEdit, home.saveSdgs);
 router.put('/cms/home/cta', ...canEdit, home.saveCta);
 
 module.exports = router;

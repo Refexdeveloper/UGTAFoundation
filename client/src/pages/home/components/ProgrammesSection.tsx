@@ -1,17 +1,39 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSiteContent } from '../../../contexts/ContentContext';
 
-const SLIDE_MS = 6000;
+const SLIDE_MS = 4500;
+const MOVE_MS = 780;
+
+const placeClass = {
+  left: 'left-0 top-[11%] z-10 h-[78%] w-[24%] opacity-100',
+  center: 'left-[26%] top-0 z-30 h-full w-[48%] opacity-100',
+  right: 'left-[76%] top-[11%] z-10 h-[78%] w-[24%] opacity-100',
+};
 
 export default function ProgrammesSection() {
   const [index, setIndex] = useState(0);
+  const [shift, setShift] = useState(false);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [timer, setTimer] = useState(0);
-  const { workAreas } = useSiteContent();
-  const areas = workAreas;
+  const movingRef = useRef(false);
+  const directionRef = useRef<1 | -1>(1);
+  const { home, workAreas } = useSiteContent();
+  const cmsCards = home.programmes.cards.filter((card) => card.title && card.imageUrl);
+  const areas = cmsCards.length
+    ? cmsCards.map((card) => ({
+        id: card.slug || String(card.id || card.title),
+        title: card.title,
+        lead: card.summary,
+        image: card.imageUrl,
+      }))
+    : workAreas;
+  const programmes = home.programmes;
   const count = areas.length;
-  const active = count ? index % count : 0;
+
+  const mod = (value: number) => (count ? (value % count + count) % count : 0);
+  const areaAt = (delta: number) => areas[mod(index + delta)];
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,89 +43,158 @@ export default function ProgrammesSection() {
     return () => media.removeEventListener('change', apply);
   }, []);
 
-  useEffect(() => {
-    if (count < 2 || reducedMotion) return undefined;
-    const id = window.setInterval(() => {
-      setIndex((current) => (current + 1) % count);
-    }, SLIDE_MS);
-    return () => window.clearInterval(id);
-  }, [count, reducedMotion, timer]);
-
-  const show = (next: number) => {
-    if (!count) return;
-    setIndex((next + count) % count);
-    setTimer((value) => value + 1);
+  const finish = () => {
+    if (!movingRef.current) return;
+    movingRef.current = false;
+    const dir = directionRef.current;
+    setShift(false);
+    setIndex((current) => (count ? (current + dir + count) % count : 0));
   };
 
+  const begin = (nextDirection: 1 | -1) => {
+    if (count < 2 || movingRef.current) return;
+    if (reducedMotion) {
+      setIndex((current) => mod(current + nextDirection));
+      return;
+    }
+    directionRef.current = nextDirection;
+    movingRef.current = true;
+    setDirection(nextDirection);
+    setShift(true);
+  };
+
+  useEffect(() => {
+    if (!shift) return undefined;
+    const id = window.setTimeout(finish, MOVE_MS);
+    return () => window.clearTimeout(id);
+  }, [shift, count]);
+
+  useEffect(() => {
+    if (count < 2 || reducedMotion || paused || shift) return undefined;
+    const id = window.setTimeout(() => begin(1), SLIDE_MS);
+    return () => window.clearTimeout(id);
+  }, [count, reducedMotion, paused, shift, index]);
+
+  const show = (target: number) => {
+    if (!count || movingRef.current) return;
+    const steps = mod(target - index);
+    if (steps === 0) return;
+    if (steps === 1) begin(1);
+    else if (steps === count - 1) begin(-1);
+    else setIndex(mod(target));
+  };
+
+  const cards = (() => {
+    if (!count) return [];
+    if (!shift) {
+      return [
+        { key: areaAt(-1).id, area: areaAt(-1), motion: placeClass.left, featured: false, hidden: false },
+        { key: areaAt(0).id, area: areaAt(0), motion: placeClass.center, featured: true, hidden: false },
+        { key: areaAt(1).id, area: areaAt(1), motion: placeClass.right, featured: false, hidden: false },
+      ];
+    }
+    if (direction === 1) {
+      return [
+        { key: `${areaAt(-1).id}-out`, area: areaAt(-1), motion: 'programme-to-off-left', featured: false, hidden: true },
+        { key: areaAt(0).id, area: areaAt(0), motion: 'programme-to-left', featured: false, hidden: false },
+        { key: areaAt(1).id, area: areaAt(1), motion: 'programme-to-center', featured: true, hidden: false },
+        { key: areaAt(2).id, area: areaAt(2), motion: 'programme-from-off-right', featured: false, hidden: false },
+      ];
+    }
+    return [
+      { key: `${areaAt(1).id}-out`, area: areaAt(1), motion: 'programme-to-off-right', featured: false, hidden: true },
+      { key: areaAt(0).id, area: areaAt(0), motion: 'programme-to-right', featured: false, hidden: false },
+      { key: areaAt(-1).id, area: areaAt(-1), motion: 'programme-from-left-to-center', featured: true, hidden: false },
+      { key: areaAt(-2).id, area: areaAt(-2), motion: 'programme-from-off-left', featured: false, hidden: false },
+    ];
+  })();
+
   return (
-    <section className="section-pad bg-surface" aria-roledescription="carousel" aria-label="Areas of work">
+    <section className="bg-surface py-12 md:py-16" aria-roledescription="carousel" aria-label="Areas of work">
       <div className="container-ugta">
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="eyebrow mb-3">What we do</p>
-          <h2 className="heading-display">Three areas of work</h2>
-          <p className="mt-4 text-ink-muted">
-            Sustainability and climate resilience, education, and healthcare — designed for lasting community impact.
-          </p>
+        <div className="mx-auto mb-8 max-w-2xl text-center">
+          <p className="eyebrow mb-3">{programmes.eyebrow || 'What we do'}</p>
+          <h2 className="heading-display">{programmes.heading || 'Three areas of work'}</h2>
+          {programmes.description ? (
+            <p className="mt-3 text-sm text-ink-muted md:text-base">{programmes.description}</p>
+          ) : null}
         </div>
       </div>
 
-      <div className="relative overflow-hidden">
-          <div
-            className="flex transition-transform duration-700 ease-out motion-reduce:transition-none"
-            style={{
-              width: `${count * 100}%`,
-              transform: `translateX(-${(active * 100) / count}%)`,
-            }}
-          >
-            {areas.map((area, slideIndex) => (
-              <Link
-                key={area.id}
-                to={`/programmes/${area.id}`}
-                className="group relative block min-h-[480px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:min-h-[540px]"
-                style={{ width: `${100 / count}%` }}
-                aria-hidden={slideIndex === active ? undefined : true}
-                tabIndex={slideIndex === active ? undefined : -1}
-              >
-                <img
-                  src={area.image}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover object-top transition duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/55 to-brand-dark/20" />
-                <div className="absolute inset-x-0 bottom-0">
-                  <div className="container-ugta pb-16 md:pb-20">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand text-xl text-ink">
-                      <i className={area.icon} />
-                    </span>
-                    <h3 className="mt-4 font-display text-3xl font-semibold text-white md:text-4xl">{area.title}</h3>
-                    <p className="mt-3 max-w-xl text-sm text-white/85 md:text-base">{area.lead}</p>
-                    <span className="mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
-                      Explore
-                      <i className="ri-arrow-right-line transition group-hover:translate-x-1" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+      <div className="px-3 sm:px-6 lg:px-10">
+        <div
+          className="relative h-[288px] w-full overflow-hidden sm:h-[400px] lg:h-[480px] xl:h-[528px]"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        >
+          {cards.map((card) => (
+            <Link
+              key={card.key}
+              to={`/programmes/${card.area.id}`}
+              className={`absolute block overflow-hidden rounded-3xl bg-brand-dark shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${card.motion} ${
+                card.featured ? 'shadow-2xl' : ''
+              } ${card.hidden ? 'pointer-events-none' : ''}`}
+              aria-hidden={card.hidden ? true : undefined}
+              tabIndex={card.hidden ? -1 : undefined}
+              onAnimationEnd={(event) => {
+                if (event.target !== event.currentTarget) return;
+                if (event.animationName !== 'programme-to-center' && event.animationName !== 'programme-from-left-to-center') {
+                  return;
+                }
+                finish();
+              }}
+            >
+              <img src={card.area.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <div
+                className={`absolute inset-0 ${
+                  card.featured
+                    ? 'bg-gradient-to-t from-brand-dark via-brand-dark/45 to-brand-dark/10'
+                    : 'bg-gradient-to-t from-brand-dark via-brand-dark/55 to-brand-dark/20'
+                }`}
+              />
+              <div className={`absolute inset-x-0 bottom-0 ${card.featured ? 'p-5 md:p-7' : 'p-3 md:p-4'}`}>
+                <h3
+                  className={`font-display font-semibold text-white ${
+                    card.featured ? 'text-2xl md:text-4xl' : 'line-clamp-3 text-sm md:text-lg'
+                  }`}
+                >
+                  {card.area.title}
+                </h3>
+                {card.featured && (
+                  <p className="mt-2 max-w-xl text-sm text-white/85 md:text-base">{card.area.lead}</p>
+                )}
+                {card.featured && (
+                  <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
+                    Explore
+                    <i className="ri-arrow-right-line" />
+                  </span>
+                )}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
 
-          <div className="absolute inset-x-0 bottom-6 z-20 flex justify-center" role="group" aria-label="Choose an area">
+      {count > 1 && (
+        <div className="mt-6 flex justify-center" role="group" aria-label="Choose an area">
             <div className="flex items-center gap-2.5">
               {areas.map((area, slideIndex) => (
                 <button
                   key={area.id}
                   type="button"
-                  className={`h-2.5 rounded-full transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                    slideIndex === active ? 'w-8 bg-brand' : 'w-2.5 bg-white/75 hover:bg-white'
+                  className={`h-2.5 rounded-full transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark ${
+                    slideIndex === mod(index) ? 'w-8 bg-brand-dark' : 'w-2.5 bg-brand-dark/30 hover:bg-brand-dark/60'
                   }`}
                   aria-label={`Show ${area.title}`}
-                  aria-current={slideIndex === active ? 'true' : undefined}
+                  aria-current={slideIndex === mod(index) ? 'true' : undefined}
                   onClick={() => show(slideIndex)}
                 />
               ))}
             </div>
           </div>
-        </div>
+      )}
     </section>
   );
 }

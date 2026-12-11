@@ -2,14 +2,16 @@ type PageHeroProps = {
   title: string;
   subtitle?: string;
   image: string;
+  position?: string;
 };
 
-export default function PageHero({ title, subtitle, image }: PageHeroProps) {
+export default function PageHero({ title, subtitle, image, position }: PageHeroProps) {
   return (
     <section className="relative min-h-[42vh] overflow-hidden md:min-h-[48vh]">
       <img
         src={image}
         alt=""
+        style={{ objectPosition: position || 'center center' }}
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-brand-dark/90 via-brand-dark/70 to-brand-dark/35" />

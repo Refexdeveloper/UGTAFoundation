@@ -11,6 +11,7 @@ const {
   HomeSupport,
   HomeSupportCard,
   HomeCta,
+  HomeSdg,
 } = require('../models');
 const defaults = require('../data/homeDefaults');
 
@@ -95,7 +96,23 @@ async function ensureHome() {
     await HomeSupport.create(defaults.support, { transaction });
     await HomeSupportCard.bulkCreate(defaults.supportCards, { transaction });
     await HomeCta.create(defaults.cta, { transaction });
+    await HomeSdg.create(defaults.sdg, { transaction });
   });
+}
+
+function sdgItems(value) {
+  try {
+    const parsed = JSON.parse(value || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function ensureSdg() {
+  const existing = await HomeSdg.findOne();
+  if (existing) return existing;
+  return HomeSdg.create(defaults.sdg);
 }
 
 function imageJson(row) {
@@ -110,6 +127,7 @@ function imageJson(row) {
 
 async function readHome() {
   await ensureHome();
+  const sdg = await ensureSdg();
   const [hero, images, about, impact, stats, programmes, cards, support, supportCards, cta] =
     await Promise.all([
       HomeHero.findOne(),
@@ -200,6 +218,11 @@ async function readHome() {
       secondaryLink: cta.secondary_link,
       imageUrl: cta.image_url,
       objectPosition: positionValue(cta.object_position),
+    },
+    sdgs: {
+      id: sdg.id,
+      heading: sdg.heading,
+      items: sdgItems(sdg.items),
     },
   };
 }
@@ -377,6 +400,37 @@ async function saveSupport(body) {
   return readHome();
 }
 
+function sdgPayload(items) {
+  const list = Array.isArray(items) ? items : [];
+  if (!list.length || list.length > 17) {
+    const error = new Error('Add between 1 and 17 SDGs');
+    error.status = 400;
+    throw error;
+  }
+  return list.map((item) => {
+    const id = Number(item.id);
+    if (!Number.isInteger(id) || id < 1 || id > 17) {
+      const error = new Error('Each SDG needs a number from 1 to 17');
+      error.status = 400;
+      throw error;
+    }
+    return {
+      id,
+      title: required(item.title, 120, 'SDG title'),
+      note: text(item.note, 400),
+    };
+  });
+}
+
+async function saveSdgs(body) {
+  const row = await ensureSdg();
+  await row.update({
+    heading: required(body.heading, 200, 'Heading'),
+    items: JSON.stringify(sdgPayload(body.items)),
+  });
+  return readHome();
+}
+
 async function saveCta(body) {
   await ensureHome();
   const row = await HomeCta.findOne();
@@ -401,5 +455,6 @@ module.exports = {
   saveImpact,
   saveProgrammes,
   saveSupport,
+  saveSdgs,
   saveCta,
 };

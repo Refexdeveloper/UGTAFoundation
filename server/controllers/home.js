@@ -36,4 +36,5 @@ exports.saveAbout = saver(homeStore.saveAbout);
 exports.saveImpact = saver(homeStore.saveImpact);
 exports.saveProgrammes = saver(homeStore.saveProgrammes);
 exports.saveSupport = saver(homeStore.saveSupport);
+exports.saveSdgs = saver(homeStore.saveSdgs);
 exports.saveCta = saver(homeStore.saveCta);

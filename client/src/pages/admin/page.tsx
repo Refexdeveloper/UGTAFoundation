@@ -1,11 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useSiteContent } from '../../contexts/ContentContext';
 import HeaderEditor from './components/HeaderEditor';
 import FooterEditor from './components/FooterEditor';
 import HomeEditor from './components/HomeEditor';
+import AboutEditor from './components/AboutEditor';
 import GalleryEditor from './components/GalleryEditor';
 import ProgrammesEditor from './components/ProgrammesEditor';
+import ImpactEditor from './components/ImpactEditor';
+import ReportsEditor from './components/ReportsEditor';
+import ContactEditor from './components/ContactEditor';
+import DonateEditor from './components/DonateEditor';
+import LegalEditor from './components/LegalEditor';
 import UsersPanel from './components/UsersPanel';
 
 const pages = [
@@ -25,6 +32,7 @@ const pages = [
 
 export default function AdminDashboardPage() {
   const { user, logout } = useAuth();
+  const { header } = useSiteContent();
   const [page, setPage] = useState('home');
   const [query, setQuery] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -59,9 +67,15 @@ export default function AdminDashboardPage() {
         } h-screen w-[272px] shrink-0 flex-col border-r border-[#eceff3] bg-white`}
       >
         <div className="flex h-[72px] items-center px-6">
-          <span className="text-[30px] font-extrabold leading-none tracking-tight text-brand">
-            ugta
-          </span>
+          {header.logoUrl ? (
+            <img
+              src={header.logoUrl}
+              alt="UGTA"
+              className="block h-[53px] w-auto max-w-[180px] object-contain object-left"
+            />
+          ) : (
+            <span className="text-[30px] font-extrabold leading-none tracking-tight text-brand">ugta</span>
+          )}
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-6">
           {showUsers && (
@@ -156,13 +170,27 @@ export default function AdminDashboardPage() {
           {page === 'header' && <HeaderEditor notify={notify} />}
           {page === 'footer' && <FooterEditor notify={notify} />}
           {page === 'home' && <HomeEditor notify={notify} />}
+          {page === 'about' && <AboutEditor notify={notify} />}
           {page === 'programmes' && <ProgrammesEditor notify={notify} />}
+          {page === 'impact' && <ImpactEditor notify={notify} />}
+          {page === 'reports' && <ReportsEditor notify={notify} />}
+          {page === 'contact' && <ContactEditor notify={notify} />}
+          {page === 'donate' && <DonateEditor notify={notify} />}
+          {page === 'privacy' && <LegalEditor slug="privacy" notify={notify} />}
+          {page === 'terms' && <LegalEditor slug="terms" notify={notify} />}
           {page === 'gallery' && <GalleryEditor notify={notify} />}
           {page === 'users' && canManageUsers && <UsersPanel notify={notify} />}
           {page !== 'home' &&
+            page !== 'about' &&
             page !== 'header' &&
             page !== 'footer' &&
             page !== 'programmes' &&
+            page !== 'impact' &&
+            page !== 'reports' &&
+            page !== 'contact' &&
+            page !== 'donate' &&
+            page !== 'privacy' &&
+            page !== 'terms' &&
             page !== 'gallery' &&
             page !== 'users' && (
             <section className="flex min-h-full flex-col rounded-xl bg-white px-8 py-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">

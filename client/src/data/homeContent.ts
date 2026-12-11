@@ -47,6 +47,12 @@ export type HomeProgrammeCard = {
   sortOrder?: number;
 };
 
+export type HomeSdgItem = {
+  id: number;
+  title: string;
+  note: string;
+};
+
 export type HomeSupportCard = {
   id?: number;
   title: string;
@@ -102,6 +108,11 @@ export type HomeContent = {
     ctaLink: string;
     cards: HomeSupportCard[];
   };
+  sdgs: {
+    id?: number;
+    heading: string;
+    items: HomeSdgItem[];
+  };
   cta: {
     id?: number;
     heading: string;
@@ -135,53 +146,56 @@ export const defaultHome: HomeContent = {
     ].map((imageUrl) => ({ imageUrl, altText: '' })),
   },
   about: {
-    eyebrow: 'Who we are',
-    heading: 'Creating meaningful and lasting social impact',
-    body: 'Ugamdevi Tarachand Foundation (UGTA) is a charitable foundation committed to creating meaningful and lasting social impact by supporting initiatives that improve quality of life, expand opportunities and strengthen communities. Our work focuses on addressing critical social and environmental challenges through initiatives in education, sustainability and healthcare.',
-    supporting:
-      'Empowering communities. Enabling opportunities. Creating sustainable impact.',
+    eyebrow: 'Our work, our impact',
+    heading: 'Our work, our impact',
+    body: [
+      'Ugamdevi Tarachand Foundation (UGTA), the philanthropic initiative of Refex Group, drives the Group’s commitment to creating meaningful and lasting social impact. Through focused interventions across three interconnected areas — Sustainability & Climate Resilience, Education, and Healthcare — UGTA works to address critical community needs, improve quality of life and create opportunities for inclusive growth.',
+      'From restoring natural resources and strengthening climate resilience to expanding access to quality education and bringing essential healthcare closer to underserved communities, our initiatives are designed to deliver sustainable, long-term impact.',
+      'Through strategic partnerships, community-led interventions and a commitment to inclusive development, UGTA continues to empower communities and contribute to a more equitable and sustainable future.',
+    ].join('\n\n'),
+    supporting: 'Empowering communities. Enabling opportunities. Creating sustainable impact.',
     ctaLabel: 'Know more',
     ctaLink: '/about',
   },
   impact: {
-    eyebrow: 'Our Impact',
+    eyebrow: 'Our impact',
     heading: 'Creating impact that matters',
     linkLabel: 'View all impact metrics →',
     linkHref: '/impact',
     stats: [
-      { value: '21', label: 'Projects over the years' },
-      { value: '10', label: 'Implementing partners' },
-      { value: '5', label: 'States covered' },
-      { value: '₹11.39 Cr', label: 'Grant disbursed' },
+      { value: '3,250', label: 'Children reached through early learning' },
+      { value: '130', label: 'Tribal schools and villages' },
+      { value: '1,73,000 KL', label: 'Water-holding capacity restored in Odisha' },
+      { value: '10,000', label: 'Mangrove saplings planted' },
     ],
   },
   programmes: {
     eyebrow: 'What we do',
-    heading: 'Our Programmes',
+    heading: 'Three areas of work',
     description:
-      'Education, sustainability and healthcare initiatives that expand opportunity and strengthen communities.',
+      'Sustainability and climate resilience, education, and healthcare — designed for lasting community impact.',
     cards: [
+      {
+        slug: 'sustainability',
+        title: 'Sustainability & Climate Resilience',
+        summary:
+          'Restoring ecosystems, strengthening water security and enabling climate-resilient communities.',
+        imageUrl:
+          'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80',
+      },
       {
         slug: 'education',
         title: 'Education',
         summary:
-          'Improving access to learning, strengthening school infrastructure and creating opportunities for children and young people from underserved communities.',
+          'Expanding access to quality learning and strengthening the places where young people thrive.',
         imageUrl:
           'https://images.unsplash.com/photo-1497486751825-1233686d5d80?auto=format&fit=crop&w=1600&q=80',
-      },
-      {
-        slug: 'sustainability',
-        title: 'Sustainability',
-        summary:
-          'Environmental initiatives that promote responsible resource management, ecosystem restoration and climate resilience while improving community livelihoods.',
-        imageUrl:
-          'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80',
       },
       {
         slug: 'healthcare',
         title: 'Healthcare',
         summary:
-          'Improving access to essential health services, strengthening institutional healthcare facilities and promoting preventive healthcare practices.',
+          'Bringing preventive care and early screening closer to schools and remote communities.',
         imageUrl:
           'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=80',
       },
@@ -195,30 +209,46 @@ export const defaultHome: HomeContent = {
     cards: [
       {
         title: 'Enable every child to learn',
-        copy: 'Support school infrastructure, scholarships and digital inclusion for underserved learners.',
-        link: '/programmes#education',
+        copy: 'Early learning, student sponsorship and the schools and campuses that help young people thrive.',
+        link: '/programmes/education',
         imageUrl:
-          'https://images.unsplash.com/photo-1503676260726-1b71862b9b87?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1497486751825-1233686d5d80?auto=format&fit=crop&w=1600&q=80',
       },
       {
-        title: 'Protect nature, build resilience',
-        copy: 'Fund waterbody restoration, mangrove plantations and clean-energy access for communities.',
-        link: '/programmes#sustainability',
+        title: 'Restore nature, build resilience',
+        copy: 'Waterbodies, mangroves, tree cover and clean energy for climate-resilient communities.',
+        link: '/programmes/sustainability',
         imageUrl:
-          'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80',
       },
       {
-        title: 'Strengthen community health',
-        copy: 'Help expand school-based healthcare, preventive screenings and emergency preparedness.',
-        link: '/programmes#healthcare',
+        title: 'Bring care closer',
+        copy: 'School wellness and screening that reach students and remote communities.',
+        link: '/programmes/healthcare',
         imageUrl:
-          'https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=80',
       },
+    ],
+  },
+  sdgs: {
+    heading: 'SDGs we contribute to',
+    items: [
+      { id: 3, title: 'Good Health and Well-being', note: 'Healthcare screenings, school wellness and sports infrastructure.' },
+      { id: 4, title: 'Quality Education', note: 'Early learning, student sponsorship and education infrastructure.' },
+      { id: 5, title: 'Gender Equality', note: 'School health education, including menstrual health awareness.' },
+      { id: 6, title: 'Clean Water and Sanitation', note: 'Pond and waterbody restoration.' },
+      { id: 7, title: 'Affordable and Clean Energy', note: 'Solar energy access and solar street lighting.' },
+      { id: 10, title: 'Reduced Inequalities', note: 'Education and healthcare access for underserved communities.' },
+      { id: 11, title: 'Sustainable Cities and Communities', note: 'Community infrastructure, water security and safer public spaces.' },
+      { id: 13, title: 'Climate Action', note: 'Climate resilience, mangrove restoration and renewable energy.' },
+      { id: 14, title: 'Life Below Water', note: 'Mangrove and coastal ecosystem protection.' },
+      { id: 15, title: 'Life on Land', note: 'Tree planting, biodiversity and nature restoration.' },
+      { id: 17, title: 'Partnerships for the Goals', note: 'Collaboration with UNGCNI, NGOs, schools and institutions.' },
     ],
   },
   cta: {
     heading: "Let's work together to create meaningful change",
-    body: 'We welcome collaborations with organisations, institutions, implementation partners, donors and individuals who share our commitment to social development and sustainability.',
+    body: 'Through strategic partnerships, community-led interventions and a commitment to inclusive development, UGTA continues to empower communities and contribute to a more equitable and sustainable future.',
     primaryLabel: 'Contact Us',
     primaryLink: '/contact',
     secondaryLabel: 'Contribute',

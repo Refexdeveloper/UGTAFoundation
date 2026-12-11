@@ -12,6 +12,15 @@ const pageLabels: Record<string, string> = {
   healthcare: 'Healthcare',
 };
 
+type Section = 'hero' | 'intro' | 'highlight' | 'projects';
+
+const sections: { id: Section; label: string }[] = [
+  { id: 'hero', label: 'Hero' },
+  { id: 'intro', label: 'Introduction' },
+  { id: 'highlight', label: 'Highlight' },
+  { id: 'projects', label: 'Projects' },
+];
+
 const icons = [
   ['ri-leaf-line', 'Leaf'],
   ['ri-drop-line', 'Water'],
@@ -123,6 +132,7 @@ export default function ProgrammesEditor({
 }) {
   const [areas, setAreas] = useState<WorkArea[] | null>(null);
   const [active, setActive] = useState('sustainability');
+  const [section, setSection] = useState<Section>('hero');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -185,7 +195,7 @@ export default function ProgrammesEditor({
         <div>
           <h2 className="text-[22px] font-bold tracking-tight">Programmes</h2>
           <p className="mt-1 text-sm text-[#667085]">
-            Edit each programme page from the hero down through its projects.
+            Choose a page, then edit it from the hero down through its projects.
           </p>
         </div>
         <button
@@ -203,7 +213,10 @@ export default function ProgrammesEditor({
           <button
             key={item.id}
             type="button"
-            onClick={() => setActive(item.id)}
+            onClick={() => {
+              setActive(item.id);
+              setSection('hero');
+            }}
             className={`rounded-lg px-4 py-2 text-sm font-semibold ${
               item.id === active ? 'bg-brand text-ink' : 'bg-[#f4f6f8] text-[#5c6370]'
             }`}
@@ -213,6 +226,22 @@ export default function ProgrammesEditor({
         ))}
       </div>
 
+      <div className="mt-8 flex gap-8 overflow-x-auto border-b border-[#e6e8ec]">
+        {sections.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setSection(item.id)}
+            className={`shrink-0 border-b-2 px-1 pb-3 text-[15px] font-medium ${
+              section === item.id ? 'border-brand text-[#1c1f26]' : 'border-transparent text-[#8b919a]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {section === 'hero' && (
       <section className="mt-8">
         <h3 className="text-sm font-bold uppercase tracking-wide text-[#667085]">Page hero</h3>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -244,7 +273,9 @@ export default function ProgrammesEditor({
           />
         </div>
       </section>
+      )}
 
+      {section === 'intro' && (
       <section className="mt-8">
         <h3 className="text-sm font-bold uppercase tracking-wide text-[#667085]">Introduction</h3>
         <Field label="Summary" className="mt-4">
@@ -256,7 +287,9 @@ export default function ProgrammesEditor({
           />
         </Field>
       </section>
+      )}
 
+      {section === 'highlight' && (
       <section className="mt-8">
         <h3 className="text-sm font-bold uppercase tracking-wide text-[#667085]">Highlight band</h3>
         <p className="mt-1 text-sm text-[#667085]">Leave the title and text empty to hide this band.</p>
@@ -299,7 +332,9 @@ export default function ProgrammesEditor({
           </Field>
         </div>
       </section>
+      )}
 
+      {section === 'projects' && (
       <section className="mt-10">
         <div className="flex items-center justify-between gap-4">
           <h3 className="text-sm font-bold uppercase tracking-wide text-[#667085]">Projects</h3>
@@ -329,6 +364,7 @@ export default function ProgrammesEditor({
           ))}
         </div>
       </section>
+      )}
     </div>
   );
 }

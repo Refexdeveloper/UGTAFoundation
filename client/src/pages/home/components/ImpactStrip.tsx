@@ -1,9 +1,22 @@
 import { Link } from 'react-router-dom';
 import MetricValue from '../../../components/common/MetricValue';
-import { highlights } from '../../../data/work';
+import { useSiteContent } from '../../../contexts/ContentContext';
+import type { Metric } from '../../../data/work';
+
+function metricFromStat(value: string, label: string): Metric {
+  const match = value.trim().match(/^(\D*)(\d{1,3}(?:,\d{2,3})*|\d+)(.*)$/);
+  const suffix = match?.[3] ?? '';
+  const amount = Number((match?.[2] || '').replace(/,/g, ''));
+  if (!match || /\d/.test(suffix) || !Number.isFinite(amount)) {
+    return { label, display: value };
+  }
+  return { label, to: amount, prefix: match[1], suffix };
+}
 
 export default function ImpactStrip() {
-  const featured = highlights.slice(0, 4);
+  const { home } = useSiteContent();
+  const impact = home.impact;
+  const featured = impact.stats.map((stat) => metricFromStat(stat.value, stat.label));
 
   return (
     <section className="relative overflow-hidden bg-brand py-14 md:py-16">
@@ -17,26 +30,26 @@ export default function ImpactStrip() {
       <div className="container-ugta relative z-10">
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow text-brand-dark">Our impact</p>
+            <p className="eyebrow text-brand-dark">{impact.eyebrow || 'Our impact'}</p>
             <h2 className="mt-2 font-display text-[1.125rem] font-semibold text-ink md:text-[1.35rem]">
-              Creating impact that matters
+              {impact.heading}
             </h2>
           </div>
           <Link
-            to="/impact"
+            to={impact.linkHref || '/impact'}
             className="text-sm font-bold uppercase tracking-wide text-ink hover:text-brand-dark"
           >
-            View all impact metrics →
+            {impact.linkLabel || 'View all impact metrics →'}
           </Link>
         </div>
 
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
-          {featured.map((item) => (
-            <div key={item.metric.label} className="border-l border-ink/20 pl-4 md:pl-5">
+          {featured.map((metric) => (
+            <div key={metric.label} className="border-l border-ink/20 pl-4 md:pl-5">
               <div className="font-display text-3xl font-semibold text-ink md:text-4xl">
-                <MetricValue metric={item.metric} />
+                <MetricValue metric={metric} />
               </div>
-              <div className="mt-2 text-sm font-medium text-ink/80">{item.metric.label}</div>
+              <div className="mt-2 text-sm font-medium text-ink/80">{metric.label}</div>
             </div>
           ))}
         </div>

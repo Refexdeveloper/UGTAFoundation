@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { homeApi } from '../../../services/api';
-import type { HomeContent } from '../../../data/homeContent';
+import { defaultHome, type HomeContent } from '../../../data/homeContent';
 import ImageField from './ImageField';
 
-type Tab = 'hero' | 'about' | 'impact' | 'programmes' | 'support' | 'cta';
+type Tab = 'hero' | 'about' | 'programmes' | 'impact' | 'sdgs' | 'support' | 'cta';
 
 const tabs: { id: Tab; label: string }[] = [
   { id: 'hero', label: 'Hero' },
-  { id: 'about', label: 'About' },
-  { id: 'impact', label: 'Impact' },
+  { id: 'about', label: 'Intro' },
   { id: 'programmes', label: 'Programmes' },
+  { id: 'impact', label: 'Impact' },
+  { id: 'sdgs', label: 'SDGs' },
   { id: 'support', label: 'Support' },
   { id: 'cta', label: 'Call to action' },
 ];
@@ -67,7 +68,12 @@ export default function HomeEditor({
     homeApi
       .getAdmin()
       .then((data) => {
-        if (!cancelled) setHome(data);
+        if (!cancelled) {
+          setHome({
+            ...data,
+            sdgs: data.sdgs?.items?.length ? data.sdgs : defaultHome.sdgs,
+          });
+        }
       })
       .catch((error: Error) => {
         if (!cancelled) setLoadError(error.message);
@@ -95,7 +101,9 @@ export default function HomeEditor({
                 ? home.programmes
                 : tab === 'support'
                   ? home.support
-                  : home.cta;
+                  : tab === 'sdgs'
+                    ? home.sdgs
+                    : home.cta;
       const next = await homeApi.save(tab, payload);
       setHome(next);
       notify('Saved. Refresh the website to see the change.');
@@ -245,7 +253,13 @@ export default function HomeEditor({
 
         {tab === 'about' && (
           <div className="space-y-4">
-            <Field label="Heading" value={home.about.heading} onChange={(heading) => setHome({ ...home, about: { ...home.about, heading } })} />
+            <Field
+              label="Title"
+              value={home.about.eyebrow || home.about.heading}
+              onChange={(title) =>
+                setHome({ ...home, about: { ...home.about, eyebrow: title, heading: title } })
+              }
+            />
             <Field label="Body" multiline value={home.about.body} onChange={(body) => setHome({ ...home, about: { ...home.about, body } })} />
             <Field label="Supporting line" multiline value={home.about.supporting} onChange={(supporting) => setHome({ ...home, about: { ...home.about, supporting } })} />
             <div className="grid gap-4 md:grid-cols-2">
@@ -257,6 +271,7 @@ export default function HomeEditor({
 
         {tab === 'impact' && (
           <div className="space-y-4">
+            <Field label="Eyebrow" value={home.impact.eyebrow} onChange={(eyebrow) => setHome({ ...home, impact: { ...home.impact, eyebrow } })} />
             <Field label="Heading" value={home.impact.heading} onChange={(heading) => setHome({ ...home, impact: { ...home.impact, heading } })} />
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="Link label" value={home.impact.linkLabel} onChange={(linkLabel) => setHome({ ...home, impact: { ...home.impact, linkLabel } })} />
@@ -321,6 +336,7 @@ export default function HomeEditor({
 
         {tab === 'programmes' && (
           <div className="space-y-4">
+            <Field label="Eyebrow" value={home.programmes.eyebrow} onChange={(eyebrow) => setHome({ ...home, programmes: { ...home.programmes, eyebrow } })} />
             <Field label="Heading" value={home.programmes.heading} onChange={(heading) => setHome({ ...home, programmes: { ...home.programmes, heading } })} />
             <Field label="Description" multiline value={home.programmes.description} onChange={(description) => setHome({ ...home, programmes: { ...home.programmes, description } })} />
             <button
@@ -421,6 +437,7 @@ export default function HomeEditor({
 
         {tab === 'support' && (
           <div className="space-y-4">
+            <Field label="Eyebrow" value={home.support.eyebrow} onChange={(eyebrow) => setHome({ ...home, support: { ...home.support, eyebrow } })} />
             <Field label="Heading" value={home.support.heading} onChange={(heading) => setHome({ ...home, support: { ...home.support, heading } })} />
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="Button label" value={home.support.ctaLabel} onChange={(ctaLabel) => setHome({ ...home, support: { ...home.support, ctaLabel } })} />
@@ -511,6 +528,90 @@ export default function HomeEditor({
                   }
                 >
                   Remove card
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === 'sdgs' && (
+          <div className="space-y-4">
+            <Field
+              label="Heading"
+              value={home.sdgs.heading}
+              onChange={(heading) => setHome({ ...home, sdgs: { ...home.sdgs, heading } })}
+            />
+            <button
+              type="button"
+              className="text-sm font-semibold text-brand-dark"
+              onClick={() =>
+                setHome({
+                  ...home,
+                  sdgs: {
+                    ...home.sdgs,
+                    items: [...home.sdgs.items, { id: 1, title: '', note: '' }],
+                  },
+                })
+              }
+            >
+              Add goal
+            </button>
+            {home.sdgs.items.map((item, index) => (
+              <div key={`${item.id}-${index}`} className="space-y-3 rounded-lg bg-surface p-3">
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink-muted">
+                    Goal number
+                  </span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={17}
+                    value={item.id}
+                    onChange={(event) => {
+                      const id = Number(event.target.value);
+                      const items = home.sdgs.items.map((goal, itemIndex) =>
+                        itemIndex === index ? { ...goal, id } : goal,
+                      );
+                      setHome({ ...home, sdgs: { ...home.sdgs, items } });
+                    }}
+                    className={fieldClass}
+                  />
+                </label>
+                <Field
+                  label="Title"
+                  value={item.title}
+                  onChange={(title) => {
+                    const items = home.sdgs.items.map((goal, itemIndex) =>
+                      itemIndex === index ? { ...goal, title } : goal,
+                    );
+                    setHome({ ...home, sdgs: { ...home.sdgs, items } });
+                  }}
+                />
+                <Field
+                  label="Note"
+                  multiline
+                  value={item.note}
+                  onChange={(note) => {
+                    const items = home.sdgs.items.map((goal, itemIndex) =>
+                      itemIndex === index ? { ...goal, note } : goal,
+                    );
+                    setHome({ ...home, sdgs: { ...home.sdgs, items } });
+                  }}
+                />
+                <button
+                  type="button"
+                  className="text-sm font-semibold text-red-700"
+                  onClick={() =>
+                    setHome({
+                      ...home,
+                      sdgs: {
+                        ...home.sdgs,
+                        items: home.sdgs.items.filter((_, itemIndex) => itemIndex !== index),
+                      },
+                    })
+                  }
+                >
+                  Remove goal
                 </button>
               </div>
             ))}

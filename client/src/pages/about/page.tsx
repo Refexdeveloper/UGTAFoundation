@@ -1,13 +1,87 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import {
+  Handshake,
+  HeartHandshake,
+  Scale,
+  ShieldCheck,
+  Sprout,
+  Sparkles,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import Layout from '../../components/layout/Layout';
 import PageHero from '../../components/common/PageHero';
 import { useSiteContent } from '../../contexts/ContentContext';
-import { workIntro, workTagline } from '../../data/work';
+
+const valueMarks: Record<string, { icon: LucideIcon; from: string; to: string }> = {
+  integrity: { icon: ShieldCheck, from: '#1F7A3A', to: '#0C4A24' },
+  inclusion: { icon: Users, from: '#3B93C9', to: '#235EAC' },
+  compassion: { icon: HeartHandshake, from: '#F08A52', to: '#D45622' },
+  sustainability: { icon: Sprout, from: '#8ED14F', to: '#3F7E44' },
+  accountability: { icon: Scale, from: '#4C8FD6', to: '#1D4E89' },
+  collaboration: { icon: Handshake, from: '#5CB85C', to: '#139B49' },
+};
+
+function ValueCard({ value, index }: { value: string; index: number }) {
+  const ref = useRef<HTMLElement>(null);
+  const [shown, setShown] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const mark = valueMarks[value.trim().toLowerCase()] ?? {
+    icon: Sparkles,
+    from: '#7DC244',
+    to: '#0C4A24',
+  };
+  const Icon = mark.icon;
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || shown) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setShown(true);
+        observer.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shown]);
+
+  return (
+    <article
+      ref={ref}
+      style={{ transitionDelay: shown ? `${index * 90}ms` : '0ms' }}
+      className={`rise-parent group rounded-3xl border border-brand/10 bg-white px-5 py-8 text-center shadow-sm transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+        shown ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+      }`}
+    >
+      <div className="relative mx-auto mb-5 h-16 w-16">
+        <span
+          className="absolute inset-1 rounded-2xl opacity-40 blur-md transition duration-500 group-hover:opacity-70"
+          style={{ background: mark.from }}
+        />
+        <span
+          className="value-icon relative grid h-16 w-16 place-items-center rounded-2xl text-white shadow-lg"
+          style={{ background: `linear-gradient(145deg, ${mark.from}, ${mark.to})` }}
+        >
+          <Icon size={30} strokeWidth={1.75} />
+        </span>
+      </div>
+      <h3 className="font-display text-xl font-semibold text-ink">{value}</h3>
+    </article>
+  );
+}
 
 export default function AboutPage() {
   const { hash } = useLocation();
-  const { foundation, mission, values } = useSiteContent();
+  const { about } = useSiteContent();
+  const paragraphs = about.story.body
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
 
   useEffect(() => {
     if (!hash) return;
@@ -18,24 +92,23 @@ export default function AboutPage() {
   return (
     <Layout>
       <PageHero
-        title={foundation.legalName}
-        subtitle={foundation.tagline}
-        image="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=2000&q=80"
+        title={about.hero.title}
+        subtitle={about.hero.subtitle}
+        image={about.hero.imageUrl}
+        position={about.hero.objectPosition}
       />
 
-      <section className="section-pad bg-white">
-        <div className="container-ugta grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <p className="eyebrow mb-3">Our story</p>
-            <h2 className="heading-display text-[1.125rem] md:text-[1.35rem]">
-              Empowering communities. Enabling opportunities.
-            </h2>
-          </div>
-          <div className="space-y-4 text-base leading-relaxed text-ink-muted lg:col-span-8 md:text-lg">
-            {workIntro.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-            <p className="font-semibold text-ink">{workTagline}</p>
+      <section className="bg-white py-12 md:py-14">
+        <div className="container-ugta">
+          <div className="mx-auto max-w-3xl text-center">
+            <h2 className="eyebrow">{about.story.eyebrow}</h2>
+            <div className="mt-5 space-y-3 text-justify">
+              {paragraphs.map((paragraph) => (
+                <p key={paragraph} className="text-justify text-sm leading-relaxed text-ink-muted md:text-base">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -43,21 +116,13 @@ export default function AboutPage() {
       <section className="section-pad bg-brand-soft">
         <div className="container-ugta grid gap-10 md:grid-cols-2">
           <div>
-            <p className="eyebrow mb-3">Vision</p>
-            <h2 className="font-display text-[1.125rem] font-semibold text-ink">
-              Our Vision
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
-              {foundation.vision}
-            </p>
+            <p className="eyebrow mb-3">{about.vision.eyebrow}</p>
+            <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">{about.vision.body}</p>
           </div>
           <div>
-            <p className="eyebrow mb-3">Mission</p>
-            <h2 className="font-display text-[1.125rem] font-semibold text-ink">
-              Our Mission
-            </h2>
+            <p className="eyebrow mb-3">{about.mission.eyebrow}</p>
             <ul className="mt-4 space-y-3">
-              {mission.map((item) => (
+              {about.mission.items.map((item) => (
                 <li key={item} className="flex gap-3 text-ink-muted">
                   <i className="ri-checkbox-circle-fill mt-0.5 text-brand-dark" />
                   <span>{item}</span>
@@ -71,22 +136,12 @@ export default function AboutPage() {
       <section id="values" className="section-pad scroll-mt-24 bg-white">
         <div className="container-ugta">
           <div className="mx-auto mb-10 max-w-2xl text-center">
-            <p className="eyebrow mb-3">What guides us</p>
-            <h2 className="heading-display">Our Values</h2>
+            <p className="eyebrow mb-3">{about.values.eyebrow}</p>
+            <h2 className="heading-display">{about.values.heading}</h2>
           </div>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
-            {values.map((value) => (
-              <div
-                key={value}
-                className="border border-brand/10 bg-surface px-5 py-8 text-center"
-              >
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-ink">
-                  <i className="ri-heart-line text-xl" />
-                </div>
-                <h3 className="font-display text-xl font-semibold text-ink">
-                  {value}
-                </h3>
-              </div>
+            {about.values.items.map((value, index) => (
+              <ValueCard key={value} value={value} index={index} />
             ))}
           </div>
         </div>
@@ -94,18 +149,12 @@ export default function AboutPage() {
 
       <section className="section-pad bg-surface">
         <div className="container-ugta grid gap-8 md:grid-cols-3">
-          <div>
-            <p className="eyebrow mb-2">Registered office</p>
-            <p className="text-ink-muted">{foundation.location}</p>
-          </div>
-          <div>
-            <p className="eyebrow mb-2">12A Registration</p>
-            <p className="text-ink-muted">{foundation.registrations['12A']}</p>
-          </div>
-          <div>
-            <p className="eyebrow mb-2">80G Registration</p>
-            <p className="text-ink-muted">{foundation.registrations['80G']}</p>
-          </div>
+          {about.details.map((detail) => (
+            <div key={detail.label}>
+              <p className="eyebrow mb-2">{detail.label}</p>
+              <p className="text-ink-muted">{detail.value}</p>
+            </div>
+          ))}
         </div>
       </section>
     </Layout>
