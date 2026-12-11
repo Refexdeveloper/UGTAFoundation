@@ -81,7 +81,7 @@ export default function ProgrammesPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-4 flex flex-col items-start gap-3 md:flex-row md:flex-wrap">
                     {project.sdgs.map((id) => (
                       <SdgMark key={id} id={id} />
                     ))}

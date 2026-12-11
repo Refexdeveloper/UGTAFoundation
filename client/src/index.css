@@ -215,7 +215,11 @@
 .programme-to-off-right,
 .programme-to-right,
 .programme-from-left-to-center,
-.programme-from-off-left {
+.programme-from-off-left,
+.programme-mobile-out,
+.programme-mobile-in,
+.programme-mobile-out-right,
+.programme-mobile-in-left {
   animation-duration: 0.7s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   animation-fill-mode: forwards;
@@ -229,6 +233,10 @@
 .programme-to-right { animation-name: programme-to-right; }
 .programme-from-left-to-center { animation-name: programme-from-left-to-center; }
 .programme-from-off-left { animation-name: programme-from-off-left; }
+.programme-mobile-out { animation-name: programme-mobile-out; }
+.programme-mobile-in { animation-name: programme-mobile-in; }
+.programme-mobile-out-right { animation-name: programme-mobile-out-right; }
+.programme-mobile-in-left { animation-name: programme-mobile-in-left; }
 
 @keyframes valueFloat {
   0%,
@@ -290,6 +298,26 @@
   to { left: 0; top: 11%; width: 24%; height: 78%; opacity: 1; z-index: 10; }
 }
 
+@keyframes programme-mobile-out {
+  from { left: 0; top: 0; width: 100%; height: 100%; opacity: 1; z-index: 20; }
+  to { left: -110%; top: 0; width: 100%; height: 100%; opacity: 1; z-index: 10; }
+}
+
+@keyframes programme-mobile-in {
+  from { left: 110%; top: 0; width: 100%; height: 100%; opacity: 1; z-index: 30; }
+  to { left: 0; top: 0; width: 100%; height: 100%; opacity: 1; z-index: 30; }
+}
+
+@keyframes programme-mobile-out-right {
+  from { left: 0; top: 0; width: 100%; height: 100%; opacity: 1; z-index: 20; }
+  to { left: 110%; top: 0; width: 100%; height: 100%; opacity: 1; z-index: 10; }
+}
+
+@keyframes programme-mobile-in-left {
+  from { left: -110%; top: 0; width: 100%; height: 100%; opacity: 1; z-index: 30; }
+  to { left: 0; top: 0; width: 100%; height: 100%; opacity: 1; z-index: 30; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-loader-ring,
   .page-loader-mark,
@@ -303,7 +331,11 @@
   .programme-to-off-right,
   .programme-to-right,
   .programme-from-left-to-center,
-  .programme-from-off-left {
+  .programme-from-off-left,
+  .programme-mobile-out,
+  .programme-mobile-in,
+  .programme-mobile-out-right,
+  .programme-mobile-in-left {
     animation: none;
   }
 }

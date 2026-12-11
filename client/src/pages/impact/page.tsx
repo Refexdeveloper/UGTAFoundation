@@ -56,7 +56,7 @@ export default function ImpactPage() {
             {sdgs.eyebrow ? <p className="eyebrow mb-3">{sdgs.eyebrow}</p> : null}
             {sdgs.heading ? <h2 className="heading-display">{sdgs.heading}</h2> : null}
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {sdgs.items.map((goal) => (
               <article key={goal.id} className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm">
                 <SdgIcon id={goal.id} title={goal.title} className="h-20 w-20 shrink-0" />

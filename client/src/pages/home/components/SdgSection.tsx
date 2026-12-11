@@ -15,7 +15,7 @@ export default function SdgSection() {
             {section.heading}
           </h2>
         ) : null}
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 sm:gap-x-5 sm:gap-y-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-x-5 md:gap-y-2">
           {goals.map((goal) => (
             <article
               key={goal.id}

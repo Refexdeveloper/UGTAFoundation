@@ -17,6 +17,9 @@ export default function ProgrammesSection() {
   const [direction, setDirection] = useState<1 | -1>(1);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  );
   const movingRef = useRef(false);
   const directionRef = useRef<1 | -1>(1);
   const { home, workAreas } = useSiteContent();
@@ -38,6 +41,14 @@ export default function ProgrammesSection() {
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const apply = () => setReducedMotion(media.matches);
+    apply();
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)');
+    const apply = () => setNarrow(media.matches);
     apply();
     media.addEventListener('change', apply);
     return () => media.removeEventListener('change', apply);
@@ -86,6 +97,23 @@ export default function ProgrammesSection() {
 
   const cards = (() => {
     if (!count) return [];
+    if (narrow) {
+      if (!shift) {
+        return [
+          { key: areaAt(0).id, area: areaAt(0), motion: 'left-0 top-0 z-30 h-full w-full', featured: true, hidden: false },
+        ];
+      }
+      if (direction === 1) {
+        return [
+          { key: `${areaAt(0).id}-out`, area: areaAt(0), motion: 'programme-mobile-out', featured: true, hidden: true },
+          { key: areaAt(1).id, area: areaAt(1), motion: 'programme-mobile-in', featured: true, hidden: false },
+        ];
+      }
+      return [
+        { key: `${areaAt(0).id}-out`, area: areaAt(0), motion: 'programme-mobile-out-right', featured: true, hidden: true },
+        { key: areaAt(-1).id, area: areaAt(-1), motion: 'programme-mobile-in-left', featured: true, hidden: false },
+      ];
+    }
     if (!shift) {
       return [
         { key: areaAt(-1).id, area: areaAt(-1), motion: placeClass.left, featured: false, hidden: false },
@@ -125,7 +153,7 @@ export default function ProgrammesSection() {
 
       <div className="px-3 sm:px-6 lg:px-10">
         <div
-          className="relative h-[288px] w-full overflow-hidden sm:h-[400px] lg:h-[480px] xl:h-[528px]"
+          className="relative h-[440px] w-full overflow-hidden md:h-[400px] lg:h-[480px] xl:h-[528px]"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
@@ -142,7 +170,12 @@ export default function ProgrammesSection() {
               tabIndex={card.hidden ? -1 : undefined}
               onAnimationEnd={(event) => {
                 if (event.target !== event.currentTarget) return;
-                if (event.animationName !== 'programme-to-center' && event.animationName !== 'programme-from-left-to-center') {
+                if (
+                  event.animationName !== 'programme-to-center' &&
+                  event.animationName !== 'programme-from-left-to-center' &&
+                  event.animationName !== 'programme-mobile-in' &&
+                  event.animationName !== 'programme-mobile-in-left'
+                ) {
                   return;
                 }
                 finish();
