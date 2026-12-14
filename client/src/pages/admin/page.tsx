@@ -13,7 +13,7 @@ import ReportsEditor from './components/ReportsEditor';
 import ContactEditor from './components/ContactEditor';
 import DonateEditor from './components/DonateEditor';
 import LegalEditor from './components/LegalEditor';
-import UsersPanel from './components/UsersPanel';
+import SettingsPanel from './components/SettingsPanel';
 
 const pages = [
   { id: 'header', label: 'Header', icon: 'ri-layout-top-line' },
@@ -55,7 +55,9 @@ export default function AdminDashboardPage() {
     () => pages.filter((item) => item.label.toLowerCase().includes(needle)),
     [needle],
   );
-  const showUsers = canManageUsers && (!needle || 'users'.includes(needle));
+  const settingsWords = ['settings', 'users', 'user management', 'smtp', 'mail'];
+  const showSettings =
+    canManageUsers && (!needle || settingsWords.some((word) => word.includes(needle)));
   const displayName = [user?.first_name, user?.last_name].filter(Boolean).join(' ');
   const initial = (user?.first_name || user?.email || 'A').charAt(0).toUpperCase();
 
@@ -78,20 +80,6 @@ export default function AdminDashboardPage() {
           )}
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-6">
-          {showUsers && (
-            <button
-              type="button"
-              onClick={() => setPage('users')}
-              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium ${
-                page === 'users'
-                  ? 'bg-brand text-white'
-                  : 'text-[#5c6370] hover:bg-[#f4f6f8]'
-              }`}
-            >
-              <i className="ri-user-3-line text-lg" />
-              Users
-            </button>
-          )}
           {visiblePages.map((item) => (
             <button
               key={item.id}
@@ -107,6 +95,20 @@ export default function AdminDashboardPage() {
               {item.label}
             </button>
           ))}
+          {showSettings && (
+            <button
+              type="button"
+              onClick={() => setPage('settings')}
+              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium ${
+                page === 'settings'
+                  ? 'bg-brand text-white'
+                  : 'text-[#5c6370] hover:bg-[#f4f6f8]'
+              }`}
+            >
+              <i className="ri-settings-3-line text-lg" />
+              Settings
+            </button>
+          )}
         </nav>
       </aside>
 
@@ -179,7 +181,7 @@ export default function AdminDashboardPage() {
           {page === 'privacy' && <LegalEditor slug="privacy" notify={notify} />}
           {page === 'terms' && <LegalEditor slug="terms" notify={notify} />}
           {page === 'gallery' && <GalleryEditor notify={notify} />}
-          {page === 'users' && canManageUsers && <UsersPanel notify={notify} />}
+          {page === 'settings' && canManageUsers && <SettingsPanel notify={notify} />}
           {page !== 'home' &&
             page !== 'about' &&
             page !== 'header' &&
@@ -192,7 +194,7 @@ export default function AdminDashboardPage() {
             page !== 'privacy' &&
             page !== 'terms' &&
             page !== 'gallery' &&
-            page !== 'users' && (
+            page !== 'settings' && (
             <section className="flex min-h-full flex-col rounded-xl bg-white px-8 py-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
               <h1 className="text-[22px] font-bold tracking-tight">{current?.label}</h1>
               <div className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">

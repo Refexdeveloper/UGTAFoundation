@@ -52,6 +52,32 @@ function kindValue(value) {
   fail('Each detail must be an office, email, or phone');
 }
 
+function emailList(value) {
+  const list = Array.isArray(value) ? value : [];
+  const cleaned = [];
+  const seen = new Set();
+  for (const item of list) {
+    const email = String(item ?? '').trim().toLowerCase();
+    if (!email) continue;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) fail('Enter a valid notification email');
+    if (seen.has(email)) continue;
+    seen.add(email);
+    cleaned.push(email);
+  }
+  if (!cleaned.length || cleaned.length > 10) fail('Add between 1 and 10 notification emails');
+  return cleaned;
+}
+
+function storedEmails(details) {
+  const raw = Array.isArray(details.notify_emails)
+    ? details.notify_emails
+    : Array.isArray(details.notifyEmails)
+      ? details.notifyEmails
+      : null;
+  if (!raw || !raw.length) return ['info@ugtafoundation.org'];
+  return raw.map((item) => String(item).trim().toLowerCase()).filter(Boolean);
+}
+
 function detailPayload(items) {
   const list = Array.isArray(items) ? items : [];
   if (!list.length || list.length > 8) fail('Add between 1 and 8 contact details');
@@ -71,11 +97,11 @@ async function ensureContact() {
   });
 }
 
-function present(row) {
+function present(row, admin) {
   const hero = block(row.hero, defaults.hero);
   const details = block(row.details, defaults.details);
   const items = Array.isArray(details.items) ? details.items : defaults.details.items;
-  return {
+  const result = {
     hero: {
       title: hero.title || '',
       subtitle: hero.subtitle || '',
@@ -92,11 +118,18 @@ function present(row) {
       })),
     },
   };
+  if (admin) result.notifyEmails = storedEmails(details);
+  return result;
 }
 
-async function readContact() {
+async function readContact(admin = false) {
   const row = await ensureContact();
-  return present(row);
+  return present(row, admin);
+}
+
+async function notificationEmails() {
+  const row = await ensureContact();
+  return storedEmails(block(row.details, defaults.details));
 }
 
 async function saveHero(body) {
@@ -109,24 +142,43 @@ async function saveHero(body) {
       object_position: positionValue(body.objectPosition),
     },
   });
-  return readContact();
+  return readContact(true);
 }
 
 async function saveDetails(body) {
   const row = await ensureContact();
+  const current = block(row.details, defaults.details);
   await row.update({
     details: {
       eyebrow: text(body.eyebrow, 120),
       heading: text(body.heading, 200),
       items: detailPayload(body.items),
+      notify_emails: storedEmails(current),
     },
   });
-  return readContact();
+  return readContact(true);
+}
+
+async function saveNotifications(body) {
+  const row = await ensureContact();
+  const current = block(row.details, defaults.details);
+  const items = Array.isArray(current.items) ? current.items : defaults.details.items;
+  await row.update({
+    details: {
+      eyebrow: current.eyebrow || '',
+      heading: current.heading || '',
+      items,
+      notify_emails: emailList(body.emails),
+    },
+  });
+  return readContact(true);
 }
 
 module.exports = {
   ensureContact,
   readContact,
+  notificationEmails,
   saveHero,
   saveDetails,
+  saveNotifications,
 };

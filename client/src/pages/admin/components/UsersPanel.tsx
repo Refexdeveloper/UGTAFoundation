@@ -104,7 +104,7 @@ export default function UsersPanel({ notify }: Props) {
     <section className="rounded-xl bg-white px-8 py-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-[22px] font-bold tracking-tight text-[#1c1f26]">Users</h2>
+          <h2 className="text-[22px] font-bold tracking-tight text-[#1c1f26]">User management</h2>
           <p className="mt-1 text-sm text-[#8b919a]">Create and manage CMS admin accounts</p>
         </div>
         <button type="button" onClick={openCreate} className="btn-primary">

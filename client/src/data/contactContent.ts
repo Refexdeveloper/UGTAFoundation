@@ -18,6 +18,7 @@ export type ContactPageContent = {
     heading: string;
     items: ContactDetail[];
   };
+  notifyEmails: string[];
 };
 
 export const defaultContactPage: ContactPageContent = {
@@ -38,4 +39,5 @@ export const defaultContactPage: ContactPageContent = {
       { kind: 'phone', label: 'Phone', value: '+91 44 0000 0000' },
     ],
   },
+  notifyEmails: ['info@ugtafoundation.org'],
 };

@@ -12,5 +12,6 @@ router.get('/contact-page', contact.getPublic);
 router.get('/cms/contact', ...canEdit, contact.getAdmin);
 router.put('/cms/contact/hero', ...canEdit, contact.saveHero);
 router.put('/cms/contact/details', ...canEdit, contact.saveDetails);
+router.put('/cms/contact/notifications', ...canEdit, contact.saveNotifications);
 
 module.exports = router;

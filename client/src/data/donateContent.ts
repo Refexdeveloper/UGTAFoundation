@@ -30,6 +30,7 @@ export type DonatePageContent = {
     buttonLabel: string;
     items: DonateSupportItem[];
   };
+  notifyEmails: string[];
 };
 
 export const defaultDonatePage: DonatePageContent = {
@@ -79,4 +80,5 @@ export const defaultDonatePage: DonatePageContent = {
       },
     ],
   },
+  notifyEmails: ['info@ugtafoundation.org'],
 };

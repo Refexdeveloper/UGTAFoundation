@@ -17,6 +17,14 @@ export default function AdminLoginPage() {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Enter a valid email');
+      return;
+    }
+    if (!password) {
+      setError('Email and password are required');
+      return;
+    }
     setError('');
     setSubmitting(true);
     try {

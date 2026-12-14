@@ -14,6 +14,9 @@ exports.login = async (req, res) => {
     if (!email || !password) {
       return Response.responseStatus(res, 400, 'Email and password are required');
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
+      return Response.responseStatus(res, 400, 'Enter a valid email');
+    }
 
     const user = await User.findOne({ where: { email: String(email).trim().toLowerCase() } });
     if (!user || !user.is_active) {

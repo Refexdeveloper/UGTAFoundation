@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import CaptchaField from '../../../components/common/CaptchaField';
 
-const AMOUNTS = [1000, 2500, 5000, 10000];
+const AMOUNTS = [10000, 50000, 100000, 500000];
 
 const STATES = [
   'Andaman and Nicobar Islands',
@@ -58,7 +59,7 @@ type FormState = {
 };
 
 const initial: FormState = {
-  amount: 1000,
+  amount: 10000,
   otherAmount: '',
   name: '',
   email: '',
@@ -87,6 +88,9 @@ export default function DonationForm({
   contactEmail: string;
 }) {
   const [form, setForm] = useState<FormState>(initial);
+  const [captchaId, setCaptchaId] = useState('');
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [captchaKey, setCaptchaKey] = useState(0);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -108,16 +112,39 @@ export default function DonationForm({
     }));
   };
 
+  const validationMessage = () => {
+    if (!chosenAmount || chosenAmount < 100 || chosenAmount > 10000000) {
+      return 'Enter an amount between ₹100 and ₹1,00,00,000';
+    }
+    if (!/^[\p{L}\p{M}\s'.-]{2,100}$/u.test(form.name.trim())) return 'Enter your full name';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Enter a valid email';
+    const digits = form.phone.replace(/\D/g, '');
+    const local = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+    if (!/^[6-9]\d{9}$/.test(local)) return 'Enter a valid 10-digit mobile number';
+    if (form.dob) {
+      const date = new Date(`${form.dob}T00:00:00`);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (Number.isNaN(date.getTime()) || date > today || date.getFullYear() < 1900) {
+        return 'Enter a valid date of birth';
+      }
+    }
+    if (form.pan.trim() && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(form.pan.trim())) return 'Enter a valid PAN';
+    if (!form.state) return 'Select a state';
+    if (form.city.trim().length < 2 || form.city.trim().length > 80) return 'Enter your city';
+    if (form.address.trim().length < 5 || form.address.trim().length > 300) return 'Enter your address';
+    if (!/^[1-9][0-9]{5}$/.test(form.pincode.trim())) return 'Enter a valid 6-digit pincode';
+    if (!form.consent) return 'Please confirm that we may contact you about this contribution.';
+    if (!captchaId || captchaAnswer.trim().length !== 5) return 'Enter the characters shown in the image';
+    return '';
+  };
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!chosenAmount || chosenAmount < 100) {
+    const problem = validationMessage();
+    if (problem) {
       setStatus('error');
-      setErrorMessage('Enter an amount of at least ₹100.');
-      return;
-    }
-    if (!form.consent) {
-      setStatus('error');
-      setErrorMessage('Please confirm that we may contact you about this contribution.');
+      setErrorMessage(problem);
       return;
     }
 
@@ -139,6 +166,8 @@ export default function DonationForm({
           address: form.address,
           pincode: form.pincode,
           consent: true,
+          captchaId,
+          captchaAnswer,
         }),
       });
       const data = await res.json();
@@ -147,9 +176,11 @@ export default function DonationForm({
       }
       setStatus('success');
       setForm(initial);
+      setCaptchaKey((key) => key + 1);
     } catch (err) {
       setStatus('error');
       setErrorMessage(err instanceof Error ? err.message : 'Something went wrong.');
+      setCaptchaKey((key) => key + 1);
     }
   };
 
@@ -274,6 +305,14 @@ export default function DonationForm({
           .
         </span>
       </label>
+
+      <CaptchaField
+        className="mt-4"
+        refreshKey={captchaKey}
+        value={captchaAnswer}
+        onChange={setCaptchaAnswer}
+        onId={setCaptchaId}
+      />
 
       {status === 'error' && <p className="mt-4 text-sm font-medium text-red-700">{errorMessage}</p>}
 

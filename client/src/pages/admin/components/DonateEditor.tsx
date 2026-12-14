@@ -2,15 +2,17 @@ import { useEffect, useState } from 'react';
 import { donateApi } from '../../../services/api';
 import { defaultDonatePage, type DonatePageContent } from '../../../data/donateContent';
 import ImageField from './ImageField';
+import NotifyEmails from './NotifyEmails';
 import OrderControls, { moveTo } from './OrderControls';
 
-type Tab = 'hero' | 'intro' | 'direct' | 'support';
+type Tab = 'hero' | 'intro' | 'direct' | 'support' | 'notifications';
 
 const tabs: { id: Tab; label: string }[] = [
   { id: 'hero', label: 'Hero' },
   { id: 'intro', label: 'Introduction' },
   { id: 'direct', label: 'Direct contribution' },
   { id: 'support', label: 'Where support goes' },
+  { id: 'notifications', label: 'Notification emails' },
 ];
 
 const icons = [
@@ -69,6 +71,7 @@ export default function DonateEditor({
             intro: data.intro || defaultDonatePage.intro,
             direct: data.direct || defaultDonatePage.direct,
             support: data.support || defaultDonatePage.support,
+            notifyEmails: data.notifyEmails?.length ? data.notifyEmails : defaultDonatePage.notifyEmails,
           });
         }
       })
@@ -87,7 +90,17 @@ export default function DonateEditor({
     if (!page) return;
     setSaving(true);
     try {
-      const next = await donateApi.save(tab, page[tab]);
+      const payload =
+        tab === 'hero'
+          ? page.hero
+          : tab === 'intro'
+            ? page.intro
+            : tab === 'direct'
+              ? page.direct
+              : tab === 'support'
+                ? page.support
+                : { emails: page.notifyEmails };
+      const next = await donateApi.save(tab, payload);
       setPage(next);
       notify('Saved. Refresh the website to see the change.');
     } catch (error) {
@@ -347,6 +360,14 @@ export default function DonateEditor({
               );
             })}
           </div>
+        )}
+
+        {tab === 'notifications' && (
+          <NotifyEmails
+            emails={page.notifyEmails}
+            onChange={(notifyEmails) => setPage({ ...page, notifyEmails })}
+            intro="Each address here receives the donation form submission. The person who sends the form also receives a confirmation."
+          />
         )}
 
         <button type="button" onClick={save} disabled={saving} className="btn-primary mt-8 disabled:opacity-60">

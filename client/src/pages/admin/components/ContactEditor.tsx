@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { contactPageApi } from '../../../services/api';
 import { defaultContactPage, type ContactKind, type ContactPageContent } from '../../../data/contactContent';
 import ImageField from './ImageField';
+import NotifyEmails from './NotifyEmails';
 import OrderControls, { moveTo } from './OrderControls';
 
-type Tab = 'hero' | 'details';
+type Tab = 'hero' | 'details' | 'notifications';
 
 const tabs: { id: Tab; label: string }[] = [
   { id: 'hero', label: 'Hero' },
   { id: 'details', label: 'Contact details' },
+  { id: 'notifications', label: 'Notification emails' },
 ];
 
 const kinds: { id: ContactKind; label: string }[] = [
@@ -59,7 +61,14 @@ export default function ContactEditor({
     contactPageApi
       .getAdmin()
       .then((data) => {
-        if (!cancelled) setPage({ ...defaultContactPage, ...data, details: data.details || defaultContactPage.details });
+        if (!cancelled) {
+          setPage({
+            ...defaultContactPage,
+            ...data,
+            details: data.details || defaultContactPage.details,
+            notifyEmails: data.notifyEmails?.length ? data.notifyEmails : defaultContactPage.notifyEmails,
+          });
+        }
       })
       .catch((error: Error) => {
         if (!cancelled) setLoadError(error.message);
@@ -76,7 +85,9 @@ export default function ContactEditor({
     if (!page) return;
     setSaving(true);
     try {
-      const next = await contactPageApi.save(tab, page[tab]);
+      const payload =
+        tab === 'hero' ? page.hero : tab === 'details' ? page.details : { emails: page.notifyEmails };
+      const next = await contactPageApi.save(tab, payload);
       setPage(next);
       notify('Saved. Refresh the website to see the change.');
     } catch (error) {
@@ -232,6 +243,14 @@ export default function ContactEditor({
               </div>
             ))}
           </div>
+        )}
+
+        {tab === 'notifications' && (
+          <NotifyEmails
+            emails={page.notifyEmails}
+            onChange={(notifyEmails) => setPage({ ...page, notifyEmails })}
+            intro="Each address here receives the contact form submission. The person who sends the form also receives a confirmation."
+          />
         )}
 
         <button type="button" onClick={save} disabled={saving} className="btn-primary mt-8 disabled:opacity-60">

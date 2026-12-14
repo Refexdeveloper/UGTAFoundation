@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Layout from '../../components/layout/Layout';
+import CaptchaField from '../../components/common/CaptchaField';
 import PageHero from '../../components/common/PageHero';
 import { useSiteContent } from '../../contexts/ContentContext';
 
@@ -24,6 +25,9 @@ export default function ContactPage() {
   const { contactPage } = useSiteContent();
   const { hero, details } = contactPage;
   const [form, setForm] = useState<FormState>(initial);
+  const [captchaId, setCaptchaId] = useState('');
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [captchaKey, setCaptchaKey] = useState(0);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(
     'idle',
   );
@@ -38,8 +42,30 @@ export default function ContactPage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const validationMessage = () => {
+    const name = form.name.trim();
+    if (!/^[\p{L}\p{M}\s'.-]{2,100}$/u.test(name)) return 'Name must be between 2 and 100 characters';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Enter a valid email';
+    if (form.phone.trim()) {
+      const digits = form.phone.replace(/[^\d+]/g, '');
+      const valid = digits.startsWith('+') ? /^\+[1-9]\d{7,14}$/.test(digits) : /^[1-9]\d{7,14}$/.test(digits);
+      if (!valid) return 'Please provide a valid phone number';
+    }
+    if (form.organisation.trim().length > 200) return 'Organisation must be 200 characters or fewer';
+    const message = form.message.trim();
+    if (message.length < 10 || message.length > 1000) return 'Message must be between 10 and 1000 characters';
+    if (!captchaId || captchaAnswer.trim().length !== 5) return 'Enter the characters shown in the image';
+    return '';
+  };
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    const problem = validationMessage();
+    if (problem) {
+      setStatus('error');
+      setErrorMessage(problem);
+      return;
+    }
     setStatus('loading');
     setErrorMessage('');
 
@@ -47,7 +73,7 @@ export default function ContactPage() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, captchaId, captchaAnswer }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -55,11 +81,13 @@ export default function ContactPage() {
       }
       setStatus('success');
       setForm(initial);
+      setCaptchaKey((key) => key + 1);
     } catch (err) {
       setStatus('error');
       setErrorMessage(
         err instanceof Error ? err.message : 'Something went wrong.',
       );
+      setCaptchaKey((key) => key + 1);
     }
   };
 
@@ -183,6 +211,14 @@ export default function ContactPage() {
                   className="w-full rounded-md border border-brand/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand-dark"
                 />
               </div>
+
+              <CaptchaField
+                className="mt-5"
+                refreshKey={captchaKey}
+                value={captchaAnswer}
+                onChange={setCaptchaAnswer}
+                onId={setCaptchaId}
+              />
 
               {status === 'success' && (
                 <p className="mt-4 text-sm font-medium text-brand-dark">

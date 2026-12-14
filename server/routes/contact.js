@@ -2,6 +2,8 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
 const { sendContactEmail } = require('../services/email');
+const { notificationEmails } = require('../services/contactStore');
+const { verifyCaptcha } = require('../services/captcha');
 
 const router = express.Router();
 
@@ -74,6 +76,14 @@ router.post(
       });
     }
 
+    if (!verifyCaptcha(req.body.captchaId, req.body.captchaAnswer)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Enter the characters shown in the image',
+        emailSent: false,
+      });
+    }
+
     try {
       await sendContactEmail({
         ...req.body,
@@ -83,7 +93,7 @@ router.post(
             : null) ||
           req.ip ||
           'Unknown',
-      });
+      }, await notificationEmails());
 
       return res.status(200).json({
         success: true,

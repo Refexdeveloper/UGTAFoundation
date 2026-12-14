@@ -3,6 +3,8 @@ const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
 const { Donation } = require('../models');
 const { sendDonationEmail } = require('../services/email');
+const { notificationEmails } = require('../services/donateStore');
+const { verifyCaptcha } = require('../services/captcha');
 
 const router = express.Router();
 
@@ -145,9 +147,16 @@ router.post(
       consent: true,
     };
 
+    if (!verifyCaptcha(req.body.captchaId, req.body.captchaAnswer)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Enter the characters shown in the image',
+      });
+    }
+
     try {
       await Donation.create(record);
-      await sendDonationEmail(record);
+      await sendDonationEmail(record, await notificationEmails());
       return res.status(200).json({
         success: true,
         message: 'Contribution details received',

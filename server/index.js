@@ -65,6 +65,8 @@ app.use('/api', require('./routes/gallery'));
 app.use('/api', require('./routes/programmes'));
 app.use('/api', require('./routes/footer'));
 app.use('/api', require('./routes/uploads'));
+app.use('/api', require('./routes/mail'));
+app.use('/api', require('./routes/captcha'));
 app.use('/api', require('./routes/donations'));
 app.use('/api', require('./routes/contact'));
 

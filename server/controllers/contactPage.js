@@ -1,9 +1,9 @@
 const Response = require('../helpers/response');
 const contactStore = require('../services/contactStore');
 
-async function sendContact(_req, res) {
+async function sendContact(admin, _req, res) {
   try {
-    const data = await contactStore.readContact();
+    const data = await contactStore.readContact(admin);
     return res.json({ success: true, data });
   } catch (error) {
     return Response.responseStatus(res, 500, 'Failed to load contact content', {
@@ -29,7 +29,8 @@ function saver(save) {
   };
 }
 
-exports.getPublic = sendContact;
-exports.getAdmin = sendContact;
+exports.getPublic = (req, res) => sendContact(false, req, res);
+exports.getAdmin = (req, res) => sendContact(true, req, res);
 exports.saveHero = saver(contactStore.saveHero);
 exports.saveDetails = saver(contactStore.saveDetails);
+exports.saveNotifications = saver(contactStore.saveNotifications);

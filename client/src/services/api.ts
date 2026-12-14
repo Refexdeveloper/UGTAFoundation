@@ -317,6 +317,35 @@ export const headerApi = {
   },
 };
 
+export type MailSettings = {
+  host: string;
+  port: number;
+  secure: boolean;
+  username: string;
+  passwordSet: boolean;
+  fromName: string;
+  fromEmail: string;
+};
+
+export const mailApi = {
+  async getAdmin() {
+    const res = await fetch(`${API_BASE}/api/cms/mail`, { headers: authHeaders() });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to load mail settings');
+    return body.data as MailSettings;
+  },
+  async save(settings: Omit<MailSettings, 'passwordSet'> & { password: string }) {
+    const res = await fetch(`${API_BASE}/api/cms/mail`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(settings),
+    });
+    const body = await parseJson(res);
+    if (!res.ok) throw new Error(body.message || 'Failed to save mail settings');
+    return body.data as MailSettings;
+  },
+};
+
 export const galleryApi = {
   async getPublic() {
     const res = await fetch(`${API_BASE}/api/gallery`);

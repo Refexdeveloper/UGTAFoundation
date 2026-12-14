@@ -1,9 +1,9 @@
 const Response = require('../helpers/response');
 const donateStore = require('../services/donateStore');
 
-async function sendDonate(_req, res) {
+async function sendDonate(admin, _req, res) {
   try {
-    const data = await donateStore.readDonate();
+    const data = await donateStore.readDonate(admin);
     return res.json({ success: true, data });
   } catch (error) {
     return Response.responseStatus(res, 500, 'Failed to load donate content', {
@@ -29,9 +29,10 @@ function saver(save) {
   };
 }
 
-exports.getPublic = sendDonate;
-exports.getAdmin = sendDonate;
+exports.getPublic = (req, res) => sendDonate(false, req, res);
+exports.getAdmin = (req, res) => sendDonate(true, req, res);
 exports.saveHero = saver(donateStore.saveHero);
 exports.saveIntro = saver(donateStore.saveIntro);
 exports.saveDirect = saver(donateStore.saveDirect);
 exports.saveSupport = saver(donateStore.saveSupport);
+exports.saveNotifications = saver(donateStore.saveNotifications);

@@ -14,5 +14,6 @@ router.put('/cms/donate/hero', ...canEdit, donate.saveHero);
 router.put('/cms/donate/intro', ...canEdit, donate.saveIntro);
 router.put('/cms/donate/direct', ...canEdit, donate.saveDirect);
 router.put('/cms/donate/support', ...canEdit, donate.saveSupport);
+router.put('/cms/donate/notifications', ...canEdit, donate.saveNotifications);
 
 module.exports = router;

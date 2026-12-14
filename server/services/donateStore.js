@@ -64,6 +64,32 @@ function block(value, fallback) {
   return fallback;
 }
 
+function emailList(value) {
+  const list = Array.isArray(value) ? value : [];
+  const cleaned = [];
+  const seen = new Set();
+  for (const item of list) {
+    const email = String(item ?? '').trim().toLowerCase();
+    if (!email) continue;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) fail('Enter a valid notification email');
+    if (seen.has(email)) continue;
+    seen.add(email);
+    cleaned.push(email);
+  }
+  if (!cleaned.length || cleaned.length > 10) fail('Add between 1 and 10 notification emails');
+  return cleaned;
+}
+
+function storedEmails(support) {
+  const raw = Array.isArray(support.notify_emails)
+    ? support.notify_emails
+    : Array.isArray(support.notifyEmails)
+      ? support.notifyEmails
+      : null;
+  if (!raw || !raw.length) return ['info@ugtafoundation.org'];
+  return raw.map((item) => String(item).trim().toLowerCase()).filter(Boolean);
+}
+
 function lines(items, max, label) {
   const list = Array.isArray(items) ? items : [];
   if (!list.length || list.length > max) fail(`Add between 1 and ${max} ${label}`);
@@ -81,12 +107,12 @@ async function ensureDonate() {
   });
 }
 
-function present(row) {
+function present(row, admin) {
   const hero = block(row.hero, defaults.hero);
   const intro = block(row.intro, defaults.intro);
   const direct = block(row.direct, defaults.direct);
   const support = block(row.support, defaults.support);
-  return {
+  const result = {
     hero: {
       title: hero.title || '',
       subtitle: hero.subtitle || '',
@@ -117,11 +143,18 @@ function present(row) {
       })),
     },
   };
+  if (admin) result.notifyEmails = storedEmails(support);
+  return result;
 }
 
-async function readDonate() {
+async function readDonate(admin = false) {
   const row = await ensureDonate();
-  return present(row);
+  return present(row, admin);
+}
+
+async function notificationEmails() {
+  const row = await ensureDonate();
+  return storedEmails(block(row.support, defaults.support));
 }
 
 async function saveHero(body) {
@@ -134,7 +167,7 @@ async function saveHero(body) {
       object_position: positionValue(body.objectPosition),
     },
   });
-  return readDonate();
+  return readDonate(true);
 }
 
 async function saveIntro(body) {
@@ -147,7 +180,7 @@ async function saveIntro(body) {
       points: lines(body.points, 8, 'points'),
     },
   });
-  return readDonate();
+  return readDonate(true);
 }
 
 async function saveDirect(body) {
@@ -162,13 +195,14 @@ async function saveDirect(body) {
       cta_link: linkValue(body.ctaLink),
     },
   });
-  return readDonate();
+  return readDonate(true);
 }
 
 async function saveSupport(body) {
   const items = Array.isArray(body.items) ? body.items : [];
   if (!items.length || items.length > 8) fail('Add between 1 and 8 support areas');
   const row = await ensureDonate();
+  const current = block(row.support, defaults.support);
   await row.update({
     support: {
       heading: text(body.heading, 200),
@@ -178,16 +212,34 @@ async function saveSupport(body) {
         title: text(item.title, 200),
         lead: required(item.lead, 400, 'Description'),
       })),
+      notify_emails: storedEmails(current),
     },
   });
-  return readDonate();
+  return readDonate(true);
+}
+
+async function saveNotifications(body) {
+  const row = await ensureDonate();
+  const current = block(row.support, defaults.support);
+  const items = Array.isArray(current.items) ? current.items : defaults.support.items;
+  await row.update({
+    support: {
+      heading: current.heading || '',
+      button_label: current.button_label || current.buttonLabel || '',
+      items,
+      notify_emails: emailList(body.emails),
+    },
+  });
+  return readDonate(true);
 }
 
 module.exports = {
   ensureDonate,
   readDonate,
+  notificationEmails,
   saveHero,
   saveIntro,
   saveDirect,
   saveSupport,
+  saveNotifications,
 };
