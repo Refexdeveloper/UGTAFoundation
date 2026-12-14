@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Layout from '../../components/layout/Layout';
 import CaptchaField from '../../components/common/CaptchaField';
+import FormNotice from '../../components/common/FormNotice';
 import PageHero from '../../components/common/PageHero';
 import { useSiteContent } from '../../contexts/ContentContext';
 
@@ -28,10 +29,9 @@ export default function ContactPage() {
   const [captchaId, setCaptchaId] = useState('');
   const [captchaAnswer, setCaptchaAnswer] = useState('');
   const [captchaKey, setCaptchaKey] = useState(0);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(
-    'idle',
-  );
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [notice, setNotice] = useState('');
 
   const onChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -41,6 +41,12 @@ export default function ContactPage() {
     if (/[<>]/.test(value)) return;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = window.setTimeout(() => setNotice(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const validationMessage = () => {
     const name = form.name.trim();
@@ -79,8 +85,9 @@ export default function ContactPage() {
       if (!res.ok || !data.success) {
         throw new Error(data.message || 'Unable to send your message.');
       }
-      setStatus('success');
+      setStatus('idle');
       setForm(initial);
+      setNotice('Thank you. Your message has been sent successfully.');
       setCaptchaKey((key) => key + 1);
     } catch (err) {
       setStatus('error');
@@ -220,11 +227,6 @@ export default function ContactPage() {
                 onId={setCaptchaId}
               />
 
-              {status === 'success' && (
-                <p className="mt-4 text-sm font-medium text-brand-dark">
-                  Thank you. Your message has been sent successfully.
-                </p>
-              )}
               {status === 'error' && (
                 <p className="mt-4 text-sm font-medium text-red-600">
                   {errorMessage}
@@ -239,6 +241,7 @@ export default function ContactPage() {
                 {status === 'loading' ? 'Sending…' : 'Send Message'}
               </button>
             </form>
+            {notice ? <FormNotice message={notice} /> : null}
           </div>
         </div>
       </section>

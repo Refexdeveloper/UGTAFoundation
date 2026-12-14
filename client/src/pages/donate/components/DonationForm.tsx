@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import CaptchaField from '../../../components/common/CaptchaField';
+import FormNotice from '../../../components/common/FormNotice';
 
 const AMOUNTS = [10000, 50000, 100000, 500000];
 
@@ -91,8 +92,9 @@ export default function DonationForm({
   const [captchaId, setCaptchaId] = useState('');
   const [captchaAnswer, setCaptchaAnswer] = useState('');
   const [captchaKey, setCaptchaKey] = useState(0);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [notice, setNotice] = useState('');
 
   const chosenAmount = form.otherAmount.trim()
     ? Number(form.otherAmount.replace(/[^\d]/g, ''))
@@ -111,6 +113,12 @@ export default function DonationForm({
       ...(name === 'otherAmount' && value ? { amount: null } : {}),
     }));
   };
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = window.setTimeout(() => setNotice(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const validationMessage = () => {
     if (!chosenAmount || chosenAmount < 100 || chosenAmount > 10000000) {
@@ -174,8 +182,11 @@ export default function DonationForm({
       if (!res.ok || !data.success) {
         throw new Error(data.message || 'Unable to submit your details.');
       }
-      setStatus('success');
+      setStatus('idle');
       setForm(initial);
+      setNotice(
+        'Thank you. We have received your contribution details. Our team will write to you to confirm how to complete the payment and share your acknowledgement.',
+      );
       setCaptchaKey((key) => key + 1);
     } catch (err) {
       setStatus('error');
@@ -183,17 +194,6 @@ export default function DonationForm({
       setCaptchaKey((key) => key + 1);
     }
   };
-
-  if (status === 'success') {
-    return (
-      <div className="border border-brand/30 bg-white px-5 py-5 md:px-6">
-        <h3 className="font-display text-2xl font-semibold text-ink">Thank you</h3>
-        <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-          We have received your contribution details. Our team will write to you to confirm how to complete the payment and share your acknowledgement.
-        </p>
-      </div>
-    );
-  }
 
   return (
     <form onSubmit={onSubmit} className="border border-brand/30 bg-white px-5 py-5 md:px-6">
@@ -205,13 +205,13 @@ export default function DonationForm({
 
       <fieldset className="mt-4">
         <legend className="sr-only">Contribution amount</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2">
           {AMOUNTS.map((amount) => {
             const selected = !form.otherAmount && form.amount === amount;
             return (
               <label
                 key={amount}
-                className={`flex cursor-pointer items-center justify-center gap-2 rounded-md border px-2 py-2 text-sm font-semibold ${
+                className={`flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-xs font-semibold sm:text-sm ${
                   selected ? 'border-brand-dark bg-brand text-ink' : 'border-brand/20 text-ink'
                 }`}
               >
@@ -245,7 +245,7 @@ export default function DonationForm({
         />
       </label>
 
-      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+      <div className="mt-2 grid min-w-0 gap-2 sm:grid-cols-2">
         <input name="name" required placeholder="Full name" value={form.name} onChange={onChange} className={fieldClass} />
         <input name="email" type="email" required placeholder="Email" value={form.email} onChange={onChange} className={fieldClass} />
         <input name="phone" required placeholder="Mobile number" value={form.phone} onChange={onChange} className={fieldClass} />
@@ -319,6 +319,7 @@ export default function DonationForm({
       <button type="submit" disabled={status === 'loading'} className="btn-primary mt-4 w-full disabled:opacity-60">
         {status === 'loading' ? 'Sending…' : submitLabel || 'Submit'}
       </button>
+      {notice ? <FormNotice message={notice} /> : null}
     </form>
   );
 }

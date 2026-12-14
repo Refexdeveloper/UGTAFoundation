@@ -43,22 +43,24 @@ export default function CaptchaField({
   }, [refreshKey, localKey]);
 
   return (
-    <div className={className}>
-      <span className="mb-2 block text-sm font-semibold">
-        Captcha <span className="text-red-600">*</span>
-      </span>
-      <div className="flex flex-wrap items-center gap-3">
+    <div className={`flex flex-col gap-2 md:flex-row md:items-center ${className}`}>
+      <div className="flex items-center gap-2">
         {image ? (
           <img
             src={`data:image/svg+xml;utf8,${encodeURIComponent(image)}`}
             alt="Captcha characters"
-            className="h-14 w-40 rounded-md border border-brand/15 bg-white"
+            className="h-11 w-[148px] shrink-0 rounded-md border border-brand/15 bg-white"
           />
         ) : (
           <span className="text-sm text-ink-muted">{error || 'Loading captcha…'}</span>
         )}
-        <button type="button" className="text-sm font-semibold text-brand-dark underline" onClick={() => setLocalKey((key) => key + 1)}>
-          Refresh
+        <button
+          type="button"
+          aria-label="Refresh captcha"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-brand/20 bg-white text-brand-dark"
+          onClick={() => setLocalKey((key) => key + 1)}
+        >
+          <i className="ri-refresh-line text-xl" />
         </button>
       </div>
       <input
@@ -66,9 +68,10 @@ export default function CaptchaField({
         value={value}
         autoComplete="off"
         aria-label="Captcha"
+        required
         placeholder="Type the characters"
         onChange={(event) => onChange(event.target.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5))}
-        className="mt-2 w-full max-w-xs rounded-md border border-brand/20 bg-white px-3 py-2 text-sm uppercase outline-none focus:border-brand-dark"
+        className="h-11 w-full min-w-0 rounded-md border border-brand/20 bg-white px-3 text-sm uppercase outline-none focus:border-brand-dark md:flex-1"
       />
     </div>
   );
