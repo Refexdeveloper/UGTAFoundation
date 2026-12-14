@@ -28,7 +28,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 8 * 1024 * 1024 },
+  limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter: (_req, file, callback) => {
     const ext = path.extname(file.originalname).toLowerCase();
     if (!allowedTypes.has(file.mimetype) || !allowedExt.has(ext)) {
@@ -49,7 +49,7 @@ router.post('/cms/uploads/image', ...canEdit, (req, res) => {
     if (error) {
       const message =
         error.code === 'LIMIT_FILE_SIZE'
-          ? 'Image must be 8 MB or smaller'
+          ? 'Image must be 20 MB or smaller'
           : error.message || 'Upload failed';
       return res.status(400).json({ success: false, message });
     }
