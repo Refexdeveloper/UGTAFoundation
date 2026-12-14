@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js",
+    "dev": "nodemon --ignore uploads index.js",
     "seed:admin": "node scripts/seed_admin.js",
     "seed:content": "node scripts/seed_content.js",
     "seed:home": "node scripts/seed_home.js",

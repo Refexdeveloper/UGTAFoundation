@@ -68,7 +68,7 @@ app.use('/api', require('./routes/uploads'));
 app.use('/api', require('./routes/donations'));
 app.use('/api', require('./routes/contact'));
 
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(history());
 app.use(express.static(path.join(__dirname, '../client/out')));
 app.use((req, res, next) => {

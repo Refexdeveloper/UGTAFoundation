@@ -5,7 +5,7 @@ const multer = require('multer');
 const auth = require('../middlewares/auth');
 const Type = require('../utils/userTypes');
 
-const imageDir = path.join(__dirname, '../../uploads/images');
+const imageDir = path.join(__dirname, '../uploads/images');
 fs.mkdirSync(imageDir, { recursive: true });
 
 const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
