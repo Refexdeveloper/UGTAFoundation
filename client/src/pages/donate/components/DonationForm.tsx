@@ -205,20 +205,20 @@ export default function DonationForm({
 
       <fieldset className="mt-4">
         <legend className="sr-only">Contribution amount</legend>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           {AMOUNTS.map((amount) => {
             const selected = !form.otherAmount && form.amount === amount;
             return (
               <label
                 key={amount}
-                className={`flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-xs font-semibold sm:text-sm ${
+                className={`flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md border px-1.5 py-2 text-xs font-semibold whitespace-nowrap md:px-2 md:text-sm ${
                   selected ? 'border-brand-dark bg-brand text-ink' : 'border-brand/20 text-ink'
                 }`}
               >
                 <input
                   type="radio"
                   name="preset-amount"
-                  className="accent-brand-dark"
+                  className="shrink-0 accent-brand-dark"
                   checked={selected}
                   onChange={() => setForm((prev) => ({ ...prev, amount, otherAmount: '' }))}
                 />
