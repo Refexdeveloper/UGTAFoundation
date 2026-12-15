@@ -12,7 +12,7 @@ export default function Footer() {
             'radial-gradient(ellipse at 18% 0%, rgba(125,194,68,0.32), transparent 50%), radial-gradient(ellipse at 88% 100%, rgba(40,121,182,0.38), transparent 46%)',
         }}
       />
-      <div className="container-ugta relative z-10 py-14 md:py-16">
+      <div className="container-ugta relative z-10 pb-28 pt-14 lg:py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
             <div className="mb-4 font-display text-2xl font-semibold">

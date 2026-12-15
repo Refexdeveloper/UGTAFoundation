@@ -8,19 +8,12 @@ export default function SupportSection() {
   return (
     <section className="section-pad bg-white">
       <div className="container-ugta">
-        <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          {support.eyebrow || support.heading ? (
-            <div className="max-w-xl">
-              {support.eyebrow ? <p className="eyebrow mb-3">{support.eyebrow}</p> : null}
-              {support.heading ? <h2 className="heading-display">{support.heading}</h2> : null}
-            </div>
-          ) : (
-            <div />
-          )}
-          <Link to={support.ctaLink || '/donate'} className="btn-primary self-start md:self-auto">
-            {support.ctaLabel || 'Donate Now'}
-          </Link>
-        </div>
+        {support.eyebrow || support.heading ? (
+          <div className="mb-12 max-w-xl">
+            {support.eyebrow ? <p className="eyebrow mb-3">{support.eyebrow}</p> : null}
+            {support.heading ? <h2 className="heading-display">{support.heading}</h2> : null}
+          </div>
+        ) : null}
 
         <div className="grid gap-8 md:grid-cols-3">
           {support.cards.map((card) => (

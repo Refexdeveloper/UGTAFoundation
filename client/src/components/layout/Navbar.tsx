@@ -239,9 +239,6 @@ export default function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            <Link to="/donate" className="btn-primary mt-2 w-full">
-              Donate Now
-            </Link>
           </div>
         </div>
       )}

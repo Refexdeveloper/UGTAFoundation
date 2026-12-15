@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import DonateFab from '../common/DonateFab';
 import ScrollTop from '../common/ScrollTop';
 import TextRise from '../common/TextRise';
 
@@ -12,6 +13,7 @@ export default function Layout({ children }: LayoutProps) {
       <Navbar />
       <main className="flex-grow">{children}</main>
       <Footer />
+      <DonateFab />
       <ScrollTop />
       <TextRise />
     </div>
