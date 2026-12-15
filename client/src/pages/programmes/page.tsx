@@ -19,7 +19,7 @@ function SdgMark({ id }: { id: number }) {
     <SdgIcon
       id={id}
       title={title}
-      className="mx-auto aspect-square h-auto w-full max-w-[7.5rem] md:aspect-auto md:h-24 md:w-24 md:max-w-none"
+      className="aspect-square h-auto w-full md:aspect-auto md:h-24 md:w-24"
     />
   );
 }
@@ -87,7 +87,7 @@ export default function ProgrammesPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 grid grid-cols-2 justify-items-center gap-3 sm:grid-cols-4 md:flex md:flex-wrap md:justify-items-start">
+                  <div className="mt-4 grid grid-cols-4 gap-2 md:flex md:flex-wrap md:gap-3">
                     {project.sdgs.map((id) => (
                       <SdgMark key={id} id={id} />
                     ))}
