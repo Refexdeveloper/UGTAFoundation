@@ -15,7 +15,13 @@ function SdgMark({ id }: { id: number }) {
   if (id < 1 || id > 17) return null;
   const goal = sdgs.find((item) => item.id === id);
   const title = goal?.title || extraSdgTitles[id] || `Sustainable Development Goal ${id}`;
-  return <SdgIcon id={id} title={title} className="h-24 w-24" />;
+  return (
+    <SdgIcon
+      id={id}
+      title={title}
+      className="aspect-square h-auto w-full md:aspect-auto md:h-24 md:w-24"
+    />
+  );
 }
 
 export default function ProgrammesPage() {
@@ -81,7 +87,7 @@ export default function ProgrammesPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 flex flex-col items-start gap-3 md:flex-row md:flex-wrap">
+                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:flex md:flex-wrap">
                     {project.sdgs.map((id) => (
                       <SdgMark key={id} id={id} />
                     ))}
